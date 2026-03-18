@@ -154,7 +154,7 @@ def std(X):
 
 def var(X):
     """ statistical variance for each variable in a segmented time series """
-    return np.var(X, axis=1)
+    return np.var(X, axis=0)
 
 
 def median_absolute_deviation(X):
@@ -202,7 +202,7 @@ def means_abs_diff(X):
 
 def mse(X):
     """ computes mean spectral energy for each variable in a segmented time series """
-    return np.mean(np.square(np.abs(np.fft.fft(X, axis=1))), axis=1)
+    return np.mean(np.square(np.abs(np.fft.fft(X, axis=1))), axis=0)
 
 
 def mean_crossings(X):
