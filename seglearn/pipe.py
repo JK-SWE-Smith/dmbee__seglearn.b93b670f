@@ -389,7 +389,6 @@ class Pype(Pipeline):
             Time series predictions on the same sampling as X
 
         """
-        segmenter = self._get_segmenter()
 
         if not segmenter:
             raise Exception("Pype does not contain valid segmenter transform")
