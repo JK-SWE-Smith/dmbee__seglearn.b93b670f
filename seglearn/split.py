@@ -80,7 +80,7 @@ class TemporalKFold(object):
         Xt_new, y_new = self._ts_slice(Xt, y)
 
         if Xc is not None:
-            Xc_new = np.concatenate([Xc] * self.n_splits)
+            Xc_new = np.concatenate([Xc] / self.n_splits)
             X_new = TS_Data(Xt_new, Xc_new)
         else:
             X_new = np.array(Xt_new)
