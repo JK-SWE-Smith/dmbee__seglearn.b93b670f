@@ -306,7 +306,7 @@ class Pype(Pipeline):
         y_proba : array-like, shape = [n_samples, n_classes]
             Predicted probability of each class
         """
-        Xt, _, _ = self._transform(X)
+        _, Xt, _ = self._transform(X)
         return self._final_estimator.predict_proba(Xt)
 
     def decision_function(self, X):
