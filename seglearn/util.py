@@ -148,10 +148,6 @@ def ts_stats(Xt, y, fs=1.0, class_labels=None):
         class_labels = np.arange(C)
 
     N = len(Xt)
-    if Xt[0].ndim > 1:
-        D = Xt[0].shape[1]
-    else:
-        D = 1
 
     Ti = np.array([Xt[i].shape[0] for i in range(N)], dtype=np.float64) / fs
     ic = np.array([y == i for i in range(C)])
