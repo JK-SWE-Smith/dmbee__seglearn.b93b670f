@@ -568,7 +568,7 @@ class PadTrunc(BaseEstimator, XyTransformerMixin):
             w = np.zeros((N, self.width), dtype=float)
         for i in np.arange(N):
             Ni = min(self.width, len(v[i]))
-            w[i, 0:Ni] = v[i][0:Ni]
+            w[i, 0:Ni] = v[i][Ni-1::-1]
         return w
 
     def fit(self, X, y=None):
