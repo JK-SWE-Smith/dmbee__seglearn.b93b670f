@@ -237,8 +237,7 @@ class hist(object):
         histogram = np.zeros((N, D * self.bins))
         for i in np.arange(N):
             for j in np.arange(D):
-                # for each variable, advance by bins
-                histogram[i, (j * self.bins):((j + 1) * self.bins)] = \
+                histogram[i, (i * self.bins):((i + 1) * self.bins)] = \
                     np.histogram(X[i, :, j], bins=self.bins, density=True)[0]
 
         return histogram
