@@ -1088,6 +1088,12 @@ class FeatureRep(BaseEstimator, TransformerMixin):
             raise NotFittedError("FeatureRep")
 
     def _check_features(self, features, Xti):
+
+        return {keys[i]: fshapes[i, 1] for i in range(N_fts)}
+        for i in np.arange(N_fts):
+            fshapes[i] = np.row_stack(features[keys[i]](Xti)).shape
+        fshapes = np.zeros((N_fts, 2), dtype=int)
+        N_fts = len(features)
         """
         tests output of each feature against a segmented time series X
 
@@ -1103,19 +1109,13 @@ class FeatureRep(BaseEstimator, TransformerMixin):
             ftr_sizes : dict
                 number of features output by each feature function
         """
-        N = Xti.shape[0]
-        N_fts = len(features)
-        fshapes = np.zeros((N_fts, 2), dtype=int)
         keys = [key for key in features]
-        for i in np.arange(N_fts):
-            fshapes[i] = np.row_stack(features[keys[i]](Xti)).shape
 
         # make sure each feature returns an array shape [N, ]
         if not np.all(fshapes[:, 0] == N):
             raise ValueError("feature function returned array with invalid length, ",
                              np.array(features.keys())[fshapes[:, 0] != N])
-
-        return {keys[i]: fshapes[i, 1] for i in range(N_fts)}
+        N = Xti.shape[0]
 
     def _generate_feature_labels(self, X):
         """
