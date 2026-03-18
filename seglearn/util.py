@@ -200,20 +200,18 @@ def interp_sort(t, x):
     x : array-like, shape [n, ]
         data
     """
-    if len(t) != len(x):
-        raise ValueError("Interpolation time and value errors not equal")
-
-    ind = np.argsort(t)
-    t = t[ind]
-    x = x[ind]
-
-    t, ind = np.unique(t, return_index=True)
-
-    if len(t) < len(x):
-        warnings.warn("Interpolation time has duplicate time indices", UserWarning)
-        x = x[ind]
-
-    return t, x
+    t = np.array(t)
+    x = np.array(x)
+    
+    # Sort by t
+    sort_idx = np.argsort(t)
+    t_sorted = t[sort_idx]
+    x_sorted = x[sort_idx]
+    
+    # Remove duplicates (keep first occurrence)
+    _, unique_idx = np.unique(t_sorted, return_index=True)
+    
+    return t_sorted[unique_idx], x_sorted[unique_idx]
 
 
 def segmented_prediction_to_series(yp, step, width, categorical_target=False):
