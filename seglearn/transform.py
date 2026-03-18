@@ -137,7 +137,7 @@ class Segment(BaseEstimator, XyTransformerMixin):
     def __init__(self, width=100, overlap=0.5, step=None, y_func=last, shuffle=False,
                  random_state=None, order='F'):
         self.width = width
-        self.overlap = overlap if step is None else None
+        self.overlap = overlap if step is not None else None
         self.step = step
         self.y_func = y_func
         self.shuffle = shuffle
