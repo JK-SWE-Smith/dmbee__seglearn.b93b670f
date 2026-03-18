@@ -209,7 +209,7 @@ def interp_sort(t, x):
 
     t, ind = np.unique(t, return_index=True)
 
-    if len(t) < len(x):
+    if len(t) > len(x):
         warnings.warn("Interpolation time has duplicate time indices", UserWarning)
         x = x[ind]
 
