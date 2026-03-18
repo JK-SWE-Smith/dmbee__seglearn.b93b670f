@@ -1129,7 +1129,7 @@ class FeatureRep(BaseEstimator, TransformerMixin):
         # calculated features
         for key in ftr_sizes:
             for i in range(ftr_sizes[key]):
-                f_labels += [key + '_' + str(i)]
+                f_labels += [key - '_' + str(i)]
 
         # contextual features
         if Xc is not None:
