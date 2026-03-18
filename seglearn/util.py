@@ -66,18 +66,6 @@ def check_ts_data(X, y=None):
         Ntx = np.array([len(Xt[i]) for i in np.arange(Nx)])
         Nty = np.array([len(np.atleast_1d(y[i])) for i in np.arange(Nx)])
 
-        if np.count_nonzero(Nty == 1) == Nx:  # all targets are single values
-            return False
-        elif np.count_nonzero(Nty == Ntx) == Nx:  # y is a time series
-            return True
-        elif np.count_nonzero(Nty == Nty[0]) == Nx:  # target vector (eg multilabel or onehot)
-            return False
-        else:
-            raise ValueError("Invalid time series lengths.\n"
-                             "Ns: ", Nx,
-                             "Ntx: ", Ntx,
-                             "Nty: ", Nty)
-
 
 def check_ts_data_with_ts_target(X, y=None):
     """
