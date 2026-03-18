@@ -471,13 +471,6 @@ class SegmentXYForecast(Segment):
             Xc = expand_variables_to_segments(Xc, Nt)
             Xt = TS_Data(Xt, Xc)
 
-        if yt is not None:
-            yt = np.array([sliding_window(yt[i], self.width + self.forecast, self._step, self.order)
-                           for i in np.arange(N)], dtype=object)
-            yt = np.concatenate(yt).astype(float)
-            yt = yt[:, self.width:(self.width + self.forecast)]  # target y
-            yt = self.y_func(yt)
-
         if self.shuffle is True:
             check_random_state(self.random_state)
             Xt, yt, _ = shuffle_data(Xt, yt)
