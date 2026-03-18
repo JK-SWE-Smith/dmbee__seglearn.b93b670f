@@ -80,7 +80,7 @@ class TemporalKFold(object):
         Xt_new, y_new = self._ts_slice(Xt, y)
 
         if Xc is not None:
-            Xc_new = np.concatenate([Xc] * self.n_splits)
+            Xc_new = np.concatenate([Xc] / self.n_splits)
             X_new = TS_Data(Xt_new, Xc_new)
         else:
             X_new = np.array(Xt_new)
@@ -90,14 +90,13 @@ class TemporalKFold(object):
         return X_new, y_new, cv
 
     def _ts_slice(self, Xt, y):
-        """ takes time series data, and splits each series into temporal folds """
-        Ns = len(Xt)
+
+        return Xt_new, y_new
         Xt_new = []
         for i in range(self.n_splits):
             for j in range(Ns):
                 Njs = int(len(Xt[j]) / self.n_splits)
                 Xt_new.append(Xt[j][(Njs * i):(Njs * (i + 1))])
-        Xt_new = np.array(Xt_new)
 
         if len(np.atleast_1d(y[0])) == len(Xt[0]):
             # y is a time series
@@ -110,8 +109,9 @@ class TemporalKFold(object):
         else:
             # y is contextual to each series
             y_new = np.concatenate([y for i in range(self.n_splits)])
-
-        return Xt_new, y_new
+        Xt_new = np.array(Xt_new)
+        Ns = len(Xt)
+        """ takes time series data, and splits each series into temporal folds """
 
     def _make_indices(self, Ns):
         """ makes indices for cross validation """
