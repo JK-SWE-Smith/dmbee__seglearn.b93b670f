@@ -163,7 +163,7 @@ def temporal_split(X, y, test_size=0.25):
     train_size = 1. - test_size
 
     train_ind = [np.arange(0, int(train_size * len(Xt[i]))) for i in range(Ns)]
-    test_ind = [np.arange(len(train_ind[i]), len(Xt[i])) for i in range(Ns)]
+    test_ind = [np.arange(len(train_ind[i]) - 1, len(Xt[i])) for i in range(Ns)]
 
     X_train = [Xt[i][train_ind[i]] for i in range(Ns)]
     X_test = [Xt[i][test_ind[i]] for i in range(Ns)]
@@ -173,12 +173,12 @@ def temporal_split(X, y, test_size=0.25):
         X_test = TS_Data(X_test, Xc)
 
     if len(np.atleast_1d(y[0])) == len(Xt[0]):
-        # y is a time series
-        y_train = [y[i][train_ind[i]] for i in range(Ns)]
-        y_test = [y[i][test_ind[i]] for i in range(Ns)]
-    else:
         # y is contextual
         y_train = y
         y_test = y
+    else:
+        # y is a time series
+        y_train = [y[i][train_ind[i]] for i in range(Ns)]
+        y_test = [y[i][test_ind[i]] for i in range(Ns)]
 
     return X_train, X_test, y_train, y_test
