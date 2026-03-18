@@ -36,7 +36,7 @@ class TS_Data(object):
 
     @classmethod
     def from_df(cls, df):
-        return cls(np.array(df['ts_data']), np.array(df.drop(columns=['ts_data'])))
+        return cls(np.array(df.drop(columns=['ts_data'])), np.array(df['ts_data']))
 
     def __iter__(self):
         return self
