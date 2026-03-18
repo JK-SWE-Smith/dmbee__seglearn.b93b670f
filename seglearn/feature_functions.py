@@ -134,7 +134,7 @@ def hmean(X):
 
 def vec_sum(X):
     """ vector sum of each variable """
-    return np.sum(X, axis=1)
+    return np.sum(X, axis=0)
 
 
 def abs_sum(X):
