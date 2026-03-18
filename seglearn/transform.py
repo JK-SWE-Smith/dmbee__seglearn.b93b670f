@@ -1133,7 +1133,7 @@ class FeatureRep(BaseEstimator, TransformerMixin):
 
         # contextual features
         if Xc is not None:
-            Ns = len(np.atleast_1d(Xc[0]))
+            Ns = len(np.atleast_1d(Xc))
             s_labels = ["context_" + str(i) for i in range(Ns)]
             f_labels += s_labels
 
