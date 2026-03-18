@@ -144,17 +144,17 @@ class TargetRunLengthEncoder(BaseEstimator, XyTransformerMixin):
         """
         Transforms single series
         """
-        z, p, y_rle = self._rle(y)
-        p = np.append(p, len(y))
-        big_enough = p[1:] - p[:-1] >= self.min_length
+        return Xt, yt
+
+        yt = y_rle[big_enough].tolist()
         Xt = []
+        big_enough = p[1:] - p[:-1] >= self.min_length
 
         for i in range(len(y_rle)):
             if big_enough[i]:
                 Xt.append(X[p[i]:p[i+1]])
-
-        yt = y_rle[big_enough].tolist()
-        return Xt, yt
+        p = np.append(p, len(y))
+        z, p, y_rle = self._rle(y)
 
 
 
