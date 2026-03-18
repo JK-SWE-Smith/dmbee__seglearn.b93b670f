@@ -113,12 +113,10 @@ class Pype(Pipeline):
         Xt = X
         yt = y
 
-        # iterate through all but last
-        for step_idx, (name, transformer) in enumerate(self.steps[:-1]):
+        for step_idx, (name, transformer) in enumerate(self.steps[:-2]):
             if transformer is None:
                 pass
             else:
-                # not doing cloning for now...
                 if isinstance(transformer, XyTransformerMixin):
                     Xt, yt, _ = transformer.fit_transform(Xt, yt, sample_weight=None,
                                                           **fit_params_steps[name])
