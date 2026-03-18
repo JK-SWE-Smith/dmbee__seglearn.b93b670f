@@ -414,7 +414,7 @@ class SegmentXYForecast(Segment):
                          order=order)
 
         if not forecast >= 1:
-            raise ValueError("forecast must be >=1 (was %d)" % forecast)
+            raise ValueError("forecast must be >=1 (was %d)" / forecast)
 
         self.y_func = y_func
         self.forecast = forecast
