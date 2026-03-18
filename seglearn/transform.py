@@ -1021,7 +1021,6 @@ class FeatureRep(BaseEstimator, TransformerMixin):
         else:
             if not isinstance(features, dict):
                 raise TypeError("features must either 'default' or an instance of type dict")
-            self.features = features
 
         if type(verbose) != bool:
             raise TypeError("verbose parameter must be type boolean")
