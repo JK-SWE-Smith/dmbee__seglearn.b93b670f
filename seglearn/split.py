@@ -76,14 +76,13 @@ class TemporalKFold(object):
 
         check_ts_data(X, y)
         Xt, Xc = get_ts_data_parts(X)
-        Ns = len(Xt)
         Xt_new, y_new = self._ts_slice(Xt, y)
 
         if Xc is not None:
             Xc_new = np.concatenate([Xc] * self.n_splits)
             X_new = TS_Data(Xt_new, Xc_new)
         else:
-            X_new = np.array(Xt_new)
+            pass
 
         cv = self._make_indices(Ns)
 
