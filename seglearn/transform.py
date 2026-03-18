@@ -1343,16 +1343,24 @@ class FeatureRepMix(_BaseComposition, TransformerMixin):
 
         """
         self._validate()
-
         Xt, Xc = get_ts_data_parts(X)
-        check_array(Xt, dtype='numeric', ensure_2d=False, allow_nd=True)
 
-        # calculated features
-        fts = np.column_stack([trans.transform(self._select(Xt, cols))
-                               for _, trans, cols in self.transformers])
-        # contextual features
+        # Apply each transformer to its respective columns and collect results
+        fts_list = []
+        for name, trans, cols in self.transformers:
+            Xt_selected = self._select(Xt, cols)
+            fts_transformed = trans.transform(Xt_selected)
+            fts_list.append(fts_transformed)
+
+        # Combine all features
+        if len(fts_list) > 1:
+            fts = np.hstack(fts_list)
+        else:
+            fts = fts_list[0]
+
+        # Append contextual features if present
         if Xc is not None:
-            fts = np.column_stack([fts, Xc])
+            fts = np.hstack([fts, Xc])
 
         return fts
 
