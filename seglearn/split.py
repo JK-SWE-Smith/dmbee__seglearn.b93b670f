@@ -91,26 +91,31 @@ class TemporalKFold(object):
 
     def _ts_slice(self, Xt, y):
         """ takes time series data, and splits each series into temporal folds """
-        Ns = len(Xt)
+        Ns = len(Xt)  # number of series
+        n_splits = self.n_splits
+    
         Xt_new = []
-        for i in range(self.n_splits):
-            for j in range(Ns):
-                Njs = int(len(Xt[j]) / self.n_splits)
-                Xt_new.append(Xt[j][(Njs * i):(Njs * (i + 1))])
-        Xt_new = np.array(Xt_new)
-
-        if len(np.atleast_1d(y[0])) == len(Xt[0]):
-            # y is a time series
-            y_new = []
-            for i in range(self.n_splits):
-                for j in range(Ns):
-                    Njs = int(len(y[j]) / self.n_splits)
-                    y_new.append(y[j][(Njs * i):(Njs * (i + 1))])
-            y_new = np.array(y_new)
-        else:
-            # y is contextual to each series
-            y_new = np.concatenate([y for i in range(self.n_splits)])
-
+        y_new = []
+    
+        for i in range(Ns):
+            series = Xt[i]
+            target = y[i]
+            n_samples = len(series)
+        
+            # Calculate the size of each fold for this series
+            fold_size = n_samples // n_splits
+        
+            for j in range(n_splits):
+                start = j * fold_size
+                # For the last fold, include any remaining samples to handle uneven divisions
+                if j == n_splits - 1:
+                    end = n_samples
+                else:
+                    end = (j + 1) * fold_size
+            
+                Xt_new.append(series[start:end])
+                y_new.append(target[start:end])
+    
         return Xt_new, y_new
 
     def _make_indices(self, Ns):
