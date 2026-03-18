@@ -511,10 +511,6 @@ def sliding_window(time_series, width, step, order='F'):
     """
     w = np.hstack([time_series[i:1 + i - width or None:step] for i in range(0, width)])
     result = w.reshape((int(len(w) / width), width), order='F')
-    if order == 'F':
-        return result
-    else:
-        return np.ascontiguousarray(result)
 
 
 def sliding_tensor(mv_time_series, width, step, order='F'):
