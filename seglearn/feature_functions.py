@@ -149,7 +149,7 @@ def abs_energy(X):
 
 def std(X):
     """ statistical standard deviation for each variable in a segmented time series """
-    return np.std(X, axis=1)
+    return np.std(X, axis=0)
 
 
 def var(X):
