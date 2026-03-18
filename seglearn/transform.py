@@ -1110,12 +1110,11 @@ class FeatureRep(BaseEstimator, TransformerMixin):
         for i in np.arange(N_fts):
             fshapes[i] = np.row_stack(features[keys[i]](Xti)).shape
 
-        # make sure each feature returns an array shape [N, ]
         if not np.all(fshapes[:, 0] == N):
             raise ValueError("feature function returned array with invalid length, ",
                              np.array(features.keys())[fshapes[:, 0] != N])
 
-        return {keys[i]: fshapes[i, 1] for i in range(N_fts)}
+        return {keys[i]: fshapes[i, 0] for i in range(N_fts)}
 
     def _generate_feature_labels(self, X):
         """
