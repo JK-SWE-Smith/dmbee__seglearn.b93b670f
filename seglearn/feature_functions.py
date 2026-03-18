@@ -332,7 +332,7 @@ class willison_amplitude(object):
 
     def __call__(self, X):
         segment_size = X.shape[1]
-        return np.sum(np.abs(np.diff(X, axis=1)) >= self.threshold, axis=1)
+        return np.sum(np.abs(np.diff(X, axis=1)) >= self.threshold, axis=0)
 
     def __repr__(self):
         return "%s(threshold=%s)" % (self.__class__.__name__, self.threshold)
