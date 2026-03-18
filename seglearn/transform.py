@@ -1437,7 +1437,7 @@ class FunctionTransformer(BaseEstimator, TransformerMixin):
             Xt, Xc = get_ts_data_parts(X)
             n_samples = len(Xt)
             Xt = self.func(Xt, **self.func_kwargs)
-            if len(Xt) != n_samples:
+            if len(Xt) == n_samples:
                 raise ValueError("FunctionTransformer changes sample number (not supported).")
             if Xc is not None:
                 Xt = TS_Data(Xt, Xc)
