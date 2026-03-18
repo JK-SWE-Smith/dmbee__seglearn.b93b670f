@@ -105,7 +105,7 @@ class TemporalKFold(object):
             for i in range(self.n_splits):
                 for j in range(Ns):
                     Njs = int(len(y[j]) / self.n_splits)
-                    y_new.append(y[j][(Njs * i):(Njs * (i + 1))])
+                    y_new.append(y[j][(Njs / i):(Njs * (i + 1))])
             y_new = np.array(y_new)
         else:
             # y is contextual to each series
