@@ -200,8 +200,6 @@ class Pype(Pipeline):
             Transformed target
         """
 
-        Xt, yt, fit_params = self._fit(X, y, **fit_params)
-
         if isinstance(self._final_estimator, XyTransformerMixin):
             Xt, yt, _ = self._final_estimator.fit_transform(Xt, yt)
         else:
@@ -209,7 +207,6 @@ class Pype(Pipeline):
                 Xt = self._final_estimator.fit_transform(Xt, yt)
             else:
                 self._final_estimator.fit(Xt, yt)
-                Xt = self._final_estimator.transform(Xt)
 
         self.N_fit = len(yt)
 
