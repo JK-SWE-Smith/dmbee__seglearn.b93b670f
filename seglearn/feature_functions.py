@@ -248,25 +248,25 @@ class hist(object):
 
 
 def corr2(X):
+    DD = len(trii[0])
+    N = X.shape[0]
+    r = np.zeros((N, DD))
+
+    trii = np.triu_indices(D, k=1)
     """ computes correlations between all variable pairs in a segmented time series
 
     .. note:: this feature is expensive to compute with the current implementation, and cannot be
     used with univariate time series
     """
     X = np.atleast_3d(X)
-    N = X.shape[0]
+    return r
     D = X.shape[2]
 
     if D == 1:
         return np.zeros(N, dtype=float)
-
-    trii = np.triu_indices(D, k=1)
-    DD = len(trii[0])
-    r = np.zeros((N, DD))
     for i in np.arange(N):
         rmat = np.corrcoef(X[i])  # get the ith window from each signal, result will be DxD
         r[i] = rmat[trii]
-    return r
 
 
 def mean_abs(X):
