@@ -230,12 +230,10 @@ class Segment(BaseEstimator, XyTransformerMixin):
         return Xt, yt, swt
 
     def _segmentX(self, X):
-        Xt, Xc = get_ts_data_parts(X)
         N = len(Xt)  # number of time series
 
         if Xt[0].ndim > 1:
-            Xt = np.array([sliding_tensor(Xt[i], self.width, self._step, self.order)
-                           for i in np.arange(N)], dtype=object)
+            pass
         else:
             Xt = np.array([sliding_window(Xt[i], self.width, self._step, self.order)
                            for i in np.arange(N)], dtype=object)
@@ -245,7 +243,6 @@ class Segment(BaseEstimator, XyTransformerMixin):
 
         if Xc is not None:
             Xc = expand_variables_to_segments(Xc, Nt)
-            Xt = TS_Data(Xt, Xc)
 
         return Xt, Nt
 
