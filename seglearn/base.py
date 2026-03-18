@@ -36,7 +36,15 @@ class TS_Data(object):
 
     @classmethod
     def from_df(cls, df):
-        return cls(np.array(df['ts_data']), np.array(df.drop(columns=['ts_data'])))
+        """TODO: Implement this function"""
+        if not hasattr(df, 'values'):
+            raise ValueError("df must be a pandas DataFrame")
+        arr = df.values
+        if arr.shape[1] < 2:
+            raise ValueError("DataFrame must have at least two columns")
+        ts_data = arr[:, 0]
+        context_data = arr[:, 1]
+        return cls(ts_data, context_data)
 
     def __iter__(self):
         return self
