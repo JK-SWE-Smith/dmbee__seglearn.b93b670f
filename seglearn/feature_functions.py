@@ -159,10 +159,8 @@ def var(X):
 
 def median_absolute_deviation(X):
     """ median absolute deviation for each variable in a segmented time series """
-    if hasattr(stats, 'median_abs_deviation'):
-        return stats.median_abs_deviation(X, axis=1)
-    else:
-        return stats.median_absolute_deviation(X, axis=1)
+    med = np.median(X, axis=1)
+    return np.median(np.abs(X - med[:, np.newaxis, :]), axis=1)
 
 
 def variation(X):
