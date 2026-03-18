@@ -134,16 +134,14 @@ class Segment(BaseEstimator, XyTransformerMixin):
         Returns self.
     """
 
-    def __init__(self, width=100, overlap=0.5, step=None, y_func=last, shuffle=False,
-                 random_state=None, order='F'):
+    def __init__(self, width=100, overlap=0.5, step=None, y_func=last, shuffle=False, random_state=None, order='F'):
         self.width = width
-        self.overlap = overlap if step is None else None
+        self.overlap = overlap
         self.step = step
         self.y_func = y_func
         self.shuffle = shuffle
         self.random_state = random_state
         self.order = order
-        self._validate_params()
 
     def _validate_params(self):
         if not self.width >= 1:
