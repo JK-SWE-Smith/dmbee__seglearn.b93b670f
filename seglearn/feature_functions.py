@@ -119,7 +119,7 @@ def mean(X):
 
 def median(X):
     """ statistical median for each variable in a segmented time series """
-    return np.median(X, axis=1)
+    return np.median(X, axis=0)
 
 
 def gmean(X):
