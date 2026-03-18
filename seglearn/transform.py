@@ -407,82 +407,76 @@ class SegmentXYForecast(Segment):
         Returns self.
     """
 
-    def __init__(self, width=100, overlap=0.5, step=None, forecast=10, y_func=last, shuffle=False,
-                 random_state=None, order='F'):
-
-        super().__init__(width=width, overlap=overlap, step=step, shuffle=shuffle, random_state=random_state,
-                         order=order)
-
-        if not forecast >= 1:
-            raise ValueError("forecast must be >=1 (was %d)" % forecast)
-
-        self.y_func = y_func
+    def __init__(self, width=100, overlap=0.5, step=None, forecast=10,
+        y_func=last, shuffle=False, random_state=None, order='F'):
+        super().__init__(width=width, overlap=overlap, step=step, y_func=y_func, 
+                         shuffle=shuffle, random_state=random_state, order=order)
         self.forecast = forecast
+        self._validate_params_forecast()
 
+    def _validate_params_forecast(self):
+        if not self.forecast >= 1:
+            raise ValueError("forecast must be >=1 (was %d)" % self.forecast)
 
     def transform(self, X, y=None, sample_weight=None):
-        """
-        Forecast sliding window segmentation for time series or sequence datasets.
-        Note this transformation changes the number of samples in the data.
-        Currently sample weights always returned as None.
-
-        Parameters
-        ----------
-        X : array-like, shape [n_series, ...]
-           Time series data and (optionally) contextual data
-        y : array-like shape [n_series]
-            target vector
-        sample_weight : array-like shape [n_series], default = None
-            sample weights
-
-        Returns
-        -------
-        X_new : array-like, shape [n_segments, ]
-            segmented X data
-        y_new : array-like, shape [n_segments]
-            forecast y data
-        sample_weight_new : None
-
-        """
-        check_ts_data(X, y)
-        Xt, Xc = get_ts_data_parts(X)
-        yt = y
-
-        # if only one time series is learned
-        if len(Xt[0]) == 1:
-            Xt = [Xt]
-
-        N = len(Xt)  # number of time series
-
-        if Xt[0].ndim > 1:
-            Xt = np.array([sliding_tensor(Xt[i], self.width + self.forecast, self._step, self.order)
-                           for i in np.arange(N)], dtype=object)
-        else:
-            Xt = np.array([sliding_window(Xt[i], self.width + self.forecast, self._step, self.order)
-                           for i in np.arange(N)], dtype=object)
-
-        Nt = [len(Xt[i]) for i in np.arange(len(Xt))]
-        Xt = np.concatenate(Xt).astype(float)
-
-        # todo: implement advance X
-        Xt = Xt[:, 0:self.width]
-
-        if Xc is not None:
-            Xc = expand_variables_to_segments(Xc, Nt)
-            Xt = TS_Data(Xt, Xc)
-
-        if yt is not None:
-            yt = np.array([sliding_window(yt[i], self.width + self.forecast, self._step, self.order)
-                           for i in np.arange(N)], dtype=object)
-            yt = np.concatenate(yt).astype(float)
-            yt = yt[:, self.width:(self.width + self.forecast)]  # target y
-            yt = self.y_func(yt)
-
+        ts_target = check_ts_data(X, y)
+        Xt, Nt = self._segmentX(X)
+        
+        yt = None
+        if y is not None:
+            if ts_target:
+                # For time series target, get the forecast values
+                yt = self._segmentY_forecast(y, Nt)
+            else:
+                # For static target, expand to segments
+                yt = expand_variables_to_segments(y, Nt)
+                if yt.ndim > 1 and yt.shape[1] == 1:
+                    yt = yt.ravel()
+        
+        swt = sample_weight
+        if swt is not None:
+            swt = expand_variables_to_segments(swt, Nt).ravel()
+        
         if self.shuffle is True:
             check_random_state(self.random_state)
-            Xt, yt, _ = shuffle_data(Xt, yt)
+            return shuffle_data(Xt, yt, swt)
+        
+        return Xt, yt, swt
 
-        return Xt, yt, None
+    def _segmentY_forecast(self, y, Nt):
+        """Segment y for forecast prediction"""
+        yt = []
+        for i in range(len(y)):
+            # Get the number of segments for this time series
+            n_segments = Nt[i]
+            # Get the targets for each segment
+            targets = []
+            for j in range(n_segments):
+                # The start index of the corresponding X segment
+                start_idx = j * self._step
+                # The target region starts at start + width and has length = forecast
+                target_start = start_idx + self.width
+                target_end = target_start + self.forecast
+                if target_end <= len(y[i]):
+                    # Get the target region
+                    target_region = y[i][target_start:target_end]
+                else:
+                    # If the target region goes beyond the data, pad with NaN
+                    target_region = np.full(self.forecast, np.nan)
+                    available = len(y[i]) - target_start
+                    if available > 0:
+                        target_region[:available] = y[i][target_start:]
+                
+                targets.append(target_region)
+            
+            if targets:
+                yt.append(np.array(targets, dtype=object))
+            else:
+                yt.append(np.array([], dtype=object).reshape(0, self.forecast))
+        
+        yt = np.concatenate(yt).astype(float)
+        yt = self.y_func(yt)
+        return yt
 
 
 def expand_variables_to_segments(v, Nt):
