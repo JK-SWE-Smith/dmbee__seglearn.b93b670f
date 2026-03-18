@@ -444,45 +444,58 @@ class SegmentXYForecast(Segment):
         sample_weight_new : None
 
         """
-        check_ts_data(X, y)
-        Xt, Xc = get_ts_data_parts(X)
+        ts_target = check_ts_data(X, y)
+        Xt, Nt = self._segmentX(X)
         yt = y
 
-        # if only one time series is learned
-        if len(Xt[0]) == 1:
-            Xt = [Xt]
-
-        N = len(Xt)  # number of time series
-
-        if Xt[0].ndim > 1:
-            Xt = np.array([sliding_tensor(Xt[i], self.width + self.forecast, self._step, self.order)
-                           for i in np.arange(N)], dtype=object)
-        else:
-            Xt = np.array([sliding_window(Xt[i], self.width + self.forecast, self._step, self.order)
-                           for i in np.arange(N)], dtype=object)
-
-        Nt = [len(Xt[i]) for i in np.arange(len(Xt))]
-        Xt = np.concatenate(Xt).astype(float)
-
-        # todo: implement advance X
-        Xt = Xt[:, 0:self.width]
-
-        if Xc is not None:
-            Xc = expand_variables_to_segments(Xc, Nt)
-            Xt = TS_Data(Xt, Xc)
-
         if yt is not None:
-            yt = np.array([sliding_window(yt[i], self.width + self.forecast, self._step, self.order)
-                           for i in np.arange(N)], dtype=object)
-            yt = np.concatenate(yt).astype(float)
-            yt = yt[:, self.width:(self.width + self.forecast)]  # target y
-            yt = self.y_func(yt)
+            yt = self._segmentY_forecast(y, Nt, ts_target)
+
+        swt = sample_weight
+
+        if swt is not None:
+            swt = expand_variables_to_segments(swt, Nt).ravel()
 
         if self.shuffle is True:
             check_random_state(self.random_state)
-            Xt, yt, _ = shuffle_data(Xt, yt)
+            return shuffle_data(Xt, yt, swt)
 
-        return Xt, yt, None
+        return Xt, yt, swt
+
+    def _segmentY_forecast(self, y, Nt, ts_target=False):
+        """Segment y for forecast: offset window by width + forecast"""
+        if ts_target:
+            # For time series target, create windows offset by width + forecast
+            yt = np.array([sliding_window(y[i], self.width, self._step, self.order)
+                           for i in np.arange(len(y))], dtype=object)
+        
+            # Now we need to get the forecast windows
+            # The forecast window starts at position: original_start + width + forecast
+            yt_forecast = []
+            for i in np.arange(len(y)):
+                y_series = y[i]
+                # Calculate the number of segments
+                n_segments = len(yt[i])
+                forecast_segs = []
+                for j in range(n_segments):
+                    # Start index for forecast window
+                    start_idx = j * self._step + self.width + self.forecast - 1
+                    end_idx = start_idx + self.width
+                    if end_idx <= len(y_series):
+                        forecast_segs.append(y_series[start_idx:end_idx])
+                    else:
+                        # Pad or handle case where we don't have enough data
+                        # For now, we'll just take what we can
+                        forecast_segs.append(y_series[start_idx:])
+                yt_forecast.append(np.array(forecast_segs, dtype=object))
+        
+            yt = np.concatenate([yt_forecast[i] for i in np.arange(len(yt_forecast)) if len(yt_forecast[i]) > 0]).astype(float)
+            yt = self.y_func(yt)
+        else:
+            yt = expand_variables_to_segments(y, Nt)
+            if yt.ndim > 1 and yt.shape[1] == 1:
+                yt = yt.ravel()
+        return yt
 
 
 def expand_variables_to_segments(v, Nt):
