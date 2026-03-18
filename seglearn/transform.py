@@ -1070,7 +1070,6 @@ class FeatureRep(BaseEstimator, TransformerMixin):
 
         """
         self._check_if_fitted()
-        Xt, Xc = get_ts_data_parts(X)
         check_array(Xt, dtype='numeric', ensure_2d=False, allow_nd=True)
 
         fts = np.column_stack([self.features[f](Xt) for f in self.features])
