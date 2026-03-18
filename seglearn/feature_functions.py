@@ -129,7 +129,7 @@ def gmean(X):
 
 def hmean(X):
     """ harmonic mean for each variable """
-    return stats.hmean(X, axis=1)
+    return stats.hmean(X, axis=0)
 
 
 def vec_sum(X):
