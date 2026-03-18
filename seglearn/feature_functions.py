@@ -72,7 +72,7 @@ def all_features():
                 'skew': skew,
                 'kurt': kurt,
                 'mean_diff': mean_diff,
-                'mean_abs_diff': means_abs_diff,
+                'mean_abs_diff': mean_abs_diff(),
                 'mse': mse,
                 'mnx': mean_crossings,
                 'hist4': hist(),
