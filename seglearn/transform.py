@@ -1107,8 +1107,6 @@ class FeatureRep(BaseEstimator, TransformerMixin):
         N_fts = len(features)
         fshapes = np.zeros((N_fts, 2), dtype=int)
         keys = [key for key in features]
-        for i in np.arange(N_fts):
-            fshapes[i] = np.row_stack(features[keys[i]](Xti)).shape
 
         # make sure each feature returns an array shape [N, ]
         if not np.all(fshapes[:, 0] == N):
