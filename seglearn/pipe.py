@@ -390,24 +390,9 @@ class Pype(Pipeline):
 
         """
         segmenter = self._get_segmenter()
-
-        if not segmenter:
-            raise Exception("Pype does not contain valid segmenter transform")
-
-        width = segmenter.width
-        step = segmenter._step
-
-        yp = self.predict_as_series(X)
-        yu = []
-
-        for i, yi in enumerate(yp):
-            yui = segmented_prediction_to_series(yi, step, width, categorical_target)
-            d = len(X[i]) - len(yui)
-            if d > 0:
-                yui = np.concatenate([yui, np.repeat(yui[-1:], d)], axis=0)
-            yu.append(yui)
-
-        return np.array(yu, dtype=object)
+        _, yp = self.transform_predict(X, None)
+        yp = segmented_prediction_to_series(yp, segmenter, categorical_target)
+        return yp
 
 
     def _get_segmenter(self):
