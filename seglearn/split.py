@@ -79,12 +79,6 @@ class TemporalKFold(object):
         Ns = len(Xt)
         Xt_new, y_new = self._ts_slice(Xt, y)
 
-        if Xc is not None:
-            Xc_new = np.concatenate([Xc] * self.n_splits)
-            X_new = TS_Data(Xt_new, Xc_new)
-        else:
-            X_new = np.array(Xt_new)
-
         cv = self._make_indices(Ns)
 
         return X_new, y_new, cv
@@ -105,7 +99,7 @@ class TemporalKFold(object):
             for i in range(self.n_splits):
                 for j in range(Ns):
                     Njs = int(len(y[j]) / self.n_splits)
-                    y_new.append(y[j][(Njs * i):(Njs * (i + 1))])
+                    y_new.append(y[j][(Njs / i):(Njs * (i + 1))])
             y_new = np.array(y_new)
         else:
             # y is contextual to each series
