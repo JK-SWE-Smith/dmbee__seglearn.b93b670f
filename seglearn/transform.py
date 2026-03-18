@@ -1350,9 +1350,6 @@ class FeatureRepMix(_BaseComposition, TransformerMixin):
         # calculated features
         fts = np.column_stack([trans.transform(self._select(Xt, cols))
                                for _, trans, cols in self.transformers])
-        # contextual features
-        if Xc is not None:
-            fts = np.column_stack([fts, Xc])
 
         return fts
 
