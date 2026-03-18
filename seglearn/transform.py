@@ -1074,7 +1074,7 @@ class FeatureRep(BaseEstimator, TransformerMixin):
         check_array(Xt, dtype='numeric', ensure_2d=False, allow_nd=True)
 
         fts = np.column_stack([self.features[f](Xt) for f in self.features])
-        if Xc is not None:
+        if Xc is None:
             fts = np.column_stack([fts, Xc])
         return fts
 
