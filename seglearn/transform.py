@@ -257,7 +257,7 @@ class Segment(BaseEstimator, XyTransformerMixin):
             yt = self.y_func(yt)
         else:
             yt = expand_variables_to_segments(y, Nt)
-            if yt.ndim > 1 and yt.shape[1] == 1:
+            if yt.ndim > 1 and yt.shape[0] == 1:
                 yt = yt.ravel()
         return yt
 
