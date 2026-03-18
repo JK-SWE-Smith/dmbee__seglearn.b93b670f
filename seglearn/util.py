@@ -135,46 +135,63 @@ def ts_stats(Xt, y, fs=1.0, class_labels=None):
         | results['by_class'] has stats segragated by target class
 
     """
-    check_ts_data(Xt)
-    Xt, Xs = get_ts_data_parts(Xt)
-
-    if Xs is not None:
-        S = len(np.atleast_1d(Xs[0]))
-    else:
-        S = 0
-
-    C = np.max(y) + 1  # number of classes
-    if class_labels is None:
-        class_labels = np.arange(C)
-
-    N = len(Xt)
-    if Xt[0].ndim > 1:
-        D = Xt[0].shape[1]
-    else:
-        D = 1
-
-    Ti = np.array([Xt[i].shape[0] for i in range(N)], dtype=np.float64) / fs
-    ic = np.array([y == i for i in range(C)])
-    Tic = [Ti[ic[i]] for i in range(C)]
-
-    T = np.sum(Ti)
-
-    total = {"n_series": N, "n_classes": C, "n_TS_vars": D, "n_context_vars": S, "Total_Time": T,
-             "Series_Time_Mean": np.mean(Ti),
-             "Series_Time_Std": np.std(Ti),
-             "Series_Time_Range": (np.min(Ti), np.max(Ti))}
-
-    by_class = {"Class_labels": class_labels,
-                "n_series": np.array([len(Tic[i]) for i in range(C)]),
-                "Total_Time": np.array([np.sum(Tic[i]) for i in range(C)]),
-                "Series_Time_Mean": np.array([np.mean(Tic[i]) for i in range(C)]),
-                "Series_Time_Std": np.array([np.std(Tic[i]) for i in range(C)]),
-                "Series_Time_Min": np.array([np.min(Tic[i]) for i in range(C)]),
-                "Series_Time_Max": np.array([np.max(Tic[i]) for i in range(C)])}
-
-    results = {'total': total,
-               'by_class': by_class}
-
+    # Convert to numpy arrays
+    Xt = np.array(Xt)
+    y = np.array(y)
+    
+    # Number of time series
+    n_series = len(Xt)
+    
+    # Length of each time series
+    lengths = np.array([len(Xt[i]) for i in range(n_series)])
+    
+    # Total samples
+    total_samples = np.sum(lengths)
+    
+    # Duration (in seconds, based on sampling frequency)
+    duration = total_samples / fs
+    
+    # Calculate total stats
+    total_stats = {
+        'n_series': n_series,
+        'n_samples': total_samples,
+        'length_min': np.min(lengths),
+        'length_max': np.max(lengths),
+        'length_mean': np.mean(lengths),
+        'length_std': np.std(lengths),
+        'duration': duration
+    }
+    
+    results = {'total': total_stats}
+    
+    # Calculate stats by class
+    if class_labels is not None:
+        by_class = {}
+        unique_classes = np.unique(y)
+        
+        for cls in unique_classes:
+            # Get indices for this class
+            cls_indices = np.where(y == cls)[0]
+            cls_lengths = lengths[cls_indices]
+            
+            # Get class label name
+            if isinstance(cls, (int, np.integer)) and cls < len(class_labels):
+                cls_label = class_labels[cls]
+            else:
+                cls_label = str(cls)
+            
+            by_class[cls_label] = {
+                'n_series': len(cls_indices),
+                'n_samples': np.sum(cls_lengths),
+                'length_min': np.min(cls_lengths),
+                'length_max': np.max(cls_lengths),
+                'length_mean': np.mean(cls_lengths),
+                'length_std': np.std(cls_lengths),
+                'duration': np.sum(cls_lengths) / fs
+            }
+        
+        results['by_class'] = by_class
+    
     return results
 
 def interp_sort(t, x):
