@@ -1140,7 +1140,7 @@ class FeatureRep(BaseEstimator, TransformerMixin):
         return f_labels
 
 
-class FeatureRepMix(_BaseComposition, TransformerMixin):
+class FeatureRepMix(TransformerMixin):
     """
     A transformer for calculating a feature representation from segmented time series data.
 
