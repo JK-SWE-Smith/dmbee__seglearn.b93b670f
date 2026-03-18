@@ -359,10 +359,25 @@ class Pype(Pipeline):
         yp : list
             Predictions
         """
-        ix = np.arange(len(X))  # series index
-        ixp, yp = self.transform_predict(X, ix)
-        yp = [yp[ixp == i] for i in ix]
-        return np.array(yp, dtype=object)
+        Xt, _, _ = self._transform(X)
+        yp = self._final_estimator.predict(Xt)
+    
+        # Get the segmenter to determine how to group predictions
+        segmenter = self._get_segmenter()
+    
+        if segmenter is not None:
+            # Get the context which tracks which original sample each transformed sample came from
+            context = segmenter.context_
+            # Group predictions by original series
+            yp_series = []
+            for i in range(len(X)):
+                mask = context == i
+                yp_series.append(yp[mask])
+            return yp_series
+        else:
+            # If no segmenter, return predictions as-is (one prediction per transformed sample)
+            # but wrap in list to match expected return type
+            return [yp]
 
 
     def predict_unsegmented(self, X, categorical_target=False):
