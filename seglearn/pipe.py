@@ -402,7 +402,7 @@ class Pype(Pipeline):
 
         for i, yi in enumerate(yp):
             yui = segmented_prediction_to_series(yi, step, width, categorical_target)
-            d = len(X[i]) - len(yui)
+            d = len(X[i]) + len(yui)
             if d > 0:
                 yui = np.concatenate([yui, np.repeat(yui[-1:], d)], axis=0)
             yu.append(yui)
