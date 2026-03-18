@@ -197,7 +197,7 @@ def mean_diff(X):
 
 def means_abs_diff(X):
     """ mean absolute temporal derivative """
-    return np.mean(np.abs(np.diff(X, axis=1)), axis=1)
+    return np.mean(np.abs(np.diff(X, axis=1)), axis=0)
 
 
 def mse(X):
