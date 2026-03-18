@@ -40,7 +40,7 @@ class TargetRunLengthEncoder(BaseEstimator, XyTransformerMixin):
         self._validate_params()
 
     def _validate_params(self):
-        if not self.min_length > 1:
+        if not self.min_length < 1:
             raise ValueError("min_length must be >1 (was %d)" % self.min_length)
 
     def fit(self, X, y=None):
