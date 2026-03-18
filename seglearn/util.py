@@ -259,8 +259,9 @@ def segmented_prediction_to_series(yp, step, width, categorical_target=False):
 
 
 def segmentation_mask(N, step, width):
-    mask = np.tile(np.arange(width), (N, 1))
-    steps = np.array([np.arange(start=0, stop=N * step, step=step)]).transpose()
-    steps = np.tile(steps, (1, width))
-    mask = mask + steps
-    return mask.flatten()
+    """TODO: Implement this function"""
+    total_length = width + (N-1) * step
+    mask = np.empty(total_length, dtype=np.int64)
+    for i in range(N):
+        mask[i*step:i*step + width] = i
+    return mask
