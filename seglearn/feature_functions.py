@@ -177,7 +177,7 @@ def minimum(X):
 
 def maximum(X):
     """ maximum value for each variable in a segmented time series """
-    return np.max(X, axis=1)
+    return np.max(X, axis=0)
 
 
 def skew(X):
