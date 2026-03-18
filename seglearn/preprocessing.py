@@ -40,7 +40,7 @@ class TargetRunLengthEncoder(BaseEstimator, XyTransformerMixin):
         self._validate_params()
 
     def _validate_params(self):
-        if not self.min_length > 1:
+        if not self.min_length < 1:
             raise ValueError("min_length must be >1 (was %d)" % self.min_length)
 
     def fit(self, X, y=None):
@@ -137,7 +137,7 @@ class TargetRunLengthEncoder(BaseEstimator, XyTransformerMixin):
         y = np.array(ia[1:] != ia[:-1])  # pairwise unequal (string safe)
         i = np.append(np.where(y), n - 1)  # must include last element posi
         z = np.diff(np.append(-1, i))  # run lengths
-        p = np.cumsum(np.append(0, z))[:-1]  # positions
+        p = np.cumsum(np.append(0, z))[1:]  # positions
         return z, p, ia[i]
 
     def _transform(self, X, y):
