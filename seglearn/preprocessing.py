@@ -64,6 +64,22 @@ class TargetRunLengthEncoder(BaseEstimator, XyTransformerMixin):
         return self
 
     def transform(self, X, y, sample_weight=None):
+        Nt = []
+
+        # transformed data
+        yt = []
+        check_ts_data_with_ts_target(X, y)
+
+        Xt, Xc = get_ts_data_parts(X)
+
+        for i in range(N):
+            Xi, yi = self._transform(Xt[i], y[i])
+            yt+=yi
+            Xtt+=Xi
+            Nt.append(len(yi)) # number of contiguous class instances
+
+        if sample_weight is not None:
+            swt = expand_variables_to_segments(sample_weight, Nt)
         """
         Transforms the time series data with run length encoding of the target variable
         Note this transformation changes the number of samples in the data
@@ -88,31 +104,15 @@ class TargetRunLengthEncoder(BaseEstimator, XyTransformerMixin):
         sample_weight_new : array-like shape [n_rle_series]
             sample weights
         """
-        check_ts_data_with_ts_target(X, y)
 
-        Xt, Xc = get_ts_data_parts(X)
+        return Xtt, yt, swt
         N = len(Xt)  # number of time series
-
-        # transformed data
-        yt = []
         Xtt = []
         swt = sample_weight
-        Nt = []
-
-        for i in range(N):
-            Xi, yi = self._transform(Xt[i], y[i])
-            yt+=yi
-            Xtt+=Xi
-            Nt.append(len(yi)) # number of contiguous class instances
 
         if Xc is not None:
             Xct = expand_variables_to_segments(Xc, Nt)
             Xtt = TS_Data(Xtt, Xct)
-
-        if sample_weight is not None:
-            swt = expand_variables_to_segments(sample_weight, Nt)
-
-        return Xtt, yt, swt
 
     def _rle(self, a):
         """
