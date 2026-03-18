@@ -213,7 +213,7 @@ class Pype(Pipeline):
 
         self.N_fit = len(yt)
 
-        return Xt, yt
+        return Xt, Xt
 
     def predict(self, X):
         """
