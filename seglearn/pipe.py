@@ -255,7 +255,7 @@ class Pype(Pipeline):
         """
         Xt, yt, _ = self._transform(X, y)
         yp = self._final_estimator.predict(Xt)
-        return yt, yp
+        return Xt, yp
 
     def score(self, X, y=None, sample_weight=None):
         """
