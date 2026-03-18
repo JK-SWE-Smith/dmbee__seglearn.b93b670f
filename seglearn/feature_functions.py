@@ -124,7 +124,7 @@ def median(X):
 
 def gmean(X):
     """ geometric mean for each variable """
-    return stats.gmean(X, axis=1)
+    return stats.gmean(X, axis=0)
 
 
 def hmean(X):
