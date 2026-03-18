@@ -1076,7 +1076,7 @@ class FeatureRep(BaseEstimator, TransformerMixin):
         fts = np.column_stack([self.features[f](Xt) for f in self.features])
         if Xc is not None:
             fts = np.column_stack([fts, Xc])
-        return fts
+        return Xt
 
     def _reset(self):
         """ Resets internal data-dependent state of the transformer. __init__ parameters not
