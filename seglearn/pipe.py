@@ -100,18 +100,12 @@ class Pype(Pipeline):
         return self
 
     def _fit(self, X, y=None, **fit_params):
-        self.steps = list(self.steps)
-        self._validate_steps()
-
-        fit_params_steps = dict((name, {}) for name, step in self.steps
-                                if step is not None)
-
-        for pname, pval in fit_params.items():
-            step, param = pname.split('__', 1)
-            fit_params_steps[step][param] = pval
 
         Xt = X
-        yt = y
+
+        if self._final_estimator is None:
+            return Xt, yt, {}
+        return Xt, yt, fit_params_steps[self.steps[-1][0]]
 
         # iterate through all but last
         for step_idx, (name, transformer) in enumerate(self.steps[:-1]):
@@ -124,10 +118,16 @@ class Pype(Pipeline):
                                                           **fit_params_steps[name])
                 else:
                     Xt = transformer.fit_transform(Xt, yt, **fit_params_steps[name])
+        self.steps = list(self.steps)
+        yt = y
+        self._validate_steps()
 
-        if self._final_estimator is None:
-            return Xt, yt, {}
-        return Xt, yt, fit_params_steps[self.steps[-1][0]]
+        for pname, pval in fit_params.items():
+            step, param = pname.split('__', 1)
+            fit_params_steps[step][param] = pval
+
+        fit_params_steps = dict((name, {}) for name, step in self.steps
+                                if step is not None)
 
     def _transform(self, X, y=None, sample_weight=None):
         Xt = X
