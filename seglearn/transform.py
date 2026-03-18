@@ -1104,7 +1104,6 @@ class FeatureRep(BaseEstimator, TransformerMixin):
                 number of features output by each feature function
         """
         N = Xti.shape[0]
-        N_fts = len(features)
         fshapes = np.zeros((N_fts, 2), dtype=int)
         keys = [key for key in features]
         for i in np.arange(N_fts):
