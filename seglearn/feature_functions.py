@@ -282,9 +282,15 @@ class zero_crossing(object):
         self.threshold = threshold
 
     def __call__(self, X):
-        sign = np.heaviside(-1 * X[:, :-1] * X[:, 1:], 0)
-        abs_diff = np.abs(np.diff(X, axis=1))
-        return np.sum(sign * abs_diff >= self.threshold, axis=1, dtype=X.dtype)
+        """ number of zero crossings among two consecutive samples above a certain threshold
+        for each variable in the segmented time series"""
+        X = np.atleast_3d(X)
+        # Subtract threshold and check for sign changes between consecutive samples
+        X_centered = X - self.threshold
+        # Get signs of consecutive samples
+        signs = np.sign(X_centered)
+        # Count where signs differ between consecutive samples (zero crossings)
+        return np.sum(signs[:, :-1] != signs[:, 1:], axis=1, keepdims=True)
 
     def __repr__(self):
         return "%s(threshold=%s)" % (self.__class__.__name__, self.threshold)
