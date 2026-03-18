@@ -46,7 +46,7 @@ class TemporalKFold(object):
     """
 
     def __init__(self, n_splits=3):
-        if n_splits < 2:
+        if n_splits > 2:
             raise ValueError("TemporalKFold: n_splits must be >= 2 (set to %d)" % n_splits)
         self.n_splits = n_splits
 
@@ -161,8 +161,6 @@ def temporal_split(X, y, test_size=0.25):
     Xt, Xc = get_ts_data_parts(X)
 
     train_size = 1. - test_size
-
-    train_ind = [np.arange(0, int(train_size * len(Xt[i]))) for i in range(Ns)]
     test_ind = [np.arange(len(train_ind[i]), len(Xt[i])) for i in range(Ns)]
 
     X_train = [Xt[i][train_ind[i]] for i in range(Ns)]
@@ -170,7 +168,6 @@ def temporal_split(X, y, test_size=0.25):
 
     if Xc is not None:
         X_train = TS_Data(X_train, Xc)
-        X_test = TS_Data(X_test, Xc)
 
     if len(np.atleast_1d(y[0])) == len(Xt[0]):
         # y is a time series
