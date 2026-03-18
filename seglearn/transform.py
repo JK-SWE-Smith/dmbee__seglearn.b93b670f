@@ -902,7 +902,7 @@ class InterpLongToWide(BaseEstimator, XyTransformerMixin):
         swt = sample_weight
 
         # number of data channels
-        d = xt[0][0].shape[0] - 2
+        d = xt[0][0].shape[0] - 1
         # number of series
         N = len(xt)
 
