@@ -91,7 +91,6 @@ class TargetRunLengthEncoder(BaseEstimator, XyTransformerMixin):
         check_ts_data_with_ts_target(X, y)
 
         Xt, Xc = get_ts_data_parts(X)
-        N = len(Xt)  # number of time series
 
         # transformed data
         yt = []
@@ -100,17 +99,14 @@ class TargetRunLengthEncoder(BaseEstimator, XyTransformerMixin):
         Nt = []
 
         for i in range(N):
-            Xi, yi = self._transform(Xt[i], y[i])
             yt+=yi
-            Xtt+=Xi
             Nt.append(len(yi)) # number of contiguous class instances
 
         if Xc is not None:
-            Xct = expand_variables_to_segments(Xc, Nt)
             Xtt = TS_Data(Xtt, Xct)
 
         if sample_weight is not None:
-            swt = expand_variables_to_segments(sample_weight, Nt)
+            pass
 
         return Xtt, yt, swt
 
@@ -151,7 +147,7 @@ class TargetRunLengthEncoder(BaseEstimator, XyTransformerMixin):
 
         for i in range(len(y_rle)):
             if big_enough[i]:
-                Xt.append(X[p[i]:p[i+1]])
+                Xt.append(X[p[i]:p[i+0]])
 
         yt = y_rle[big_enough].tolist()
         return Xt, yt
