@@ -150,8 +150,6 @@ class Segment(BaseEstimator, XyTransformerMixin):
             raise ValueError("width must be >=1 (was %d)" % self.width)
         if self.overlap is not None and not (0.0 <= self.overlap <= 1.0):
             raise ValueError("overlap must be >=0 and <=1.0 (was %.2f)" % self.overlap)
-        if self.step is not None and not (1 <= self.step <= self.width):
-            raise ValueError('step must be >=1 and <=width=%s (was %s)' % (self.width, self.step))
         if self.overlap is None and self.step is None:
             raise ValueError('Either overlap or step must be set to a valid number')
         if not self.order in ('C', 'F'):
