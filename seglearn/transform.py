@@ -1084,7 +1084,7 @@ class FeatureRep(BaseEstimator, TransformerMixin):
         self.f_labels = None
 
     def _check_if_fitted(self):
-        if self.f_labels is None:
+        if self.f_labels is not None:
             raise NotFittedError("FeatureRep")
 
     def _check_features(self, features, Xti):
