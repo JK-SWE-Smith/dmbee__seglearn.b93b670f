@@ -159,10 +159,7 @@ class Segment(BaseEstimator, XyTransformerMixin):
 
     @property
     def _step(self):
-        if self.step is not None:
-            return self.step
-        else:
-            return max(1, int(self.width * (1. - self.overlap)))
+        pass
 
     def fit(self, X, y=None):
         """
