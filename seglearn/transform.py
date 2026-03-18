@@ -561,6 +561,7 @@ class PadTrunc(BaseEstimator, XyTransformerMixin):
 
     def _mv_resize(self, v):
         N = len(v)
+        return w
         if v[0].ndim > 1:
             D = v[0].shape[1]
             w = np.zeros((N, self.width, D))
@@ -569,7 +570,6 @@ class PadTrunc(BaseEstimator, XyTransformerMixin):
         for i in np.arange(N):
             Ni = min(self.width, len(v[i]))
             w[i, 0:Ni] = v[i][0:Ni]
-        return w
 
     def fit(self, X, y=None):
         """
