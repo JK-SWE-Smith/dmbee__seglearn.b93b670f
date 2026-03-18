@@ -308,7 +308,7 @@ class slope_sign_changes(object):
 def waveform_length(X):
     """ cumulative length of the waveform over a segment for each variable in the segmented time
     series """
-    return np.sum(np.abs(np.diff(X, axis=1)), axis=1)
+    return np.sum(np.abs(np.diff(X, axis=1)), axis=0)
 
 
 def root_mean_square(X):
