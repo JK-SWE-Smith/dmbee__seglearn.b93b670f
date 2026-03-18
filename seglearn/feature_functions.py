@@ -298,7 +298,7 @@ class slope_sign_changes(object):
         self.threshold = threshold
 
     def __call__(self, X):
-        change = (X[:, 1:-1] - X[:, :-2]) * (X[:, 1:-1] - X[:, 2:])
+        change = (X[:, :-1] - X[:, :-2]) * (X[:, :-1] - X[:, 2:])
         return np.sum(change >= self.threshold, axis=1, dtype=X.dtype)
 
     def __repr__(self):
