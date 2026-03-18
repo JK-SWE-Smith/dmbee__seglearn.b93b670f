@@ -1258,7 +1258,6 @@ class FeatureRepMix(_BaseComposition, TransformerMixin):
         if isinstance(cols, int):
             return [cols]
         elif isinstance(cols, slice):
-            start = cols.start if cols.start else 0
             stop = cols.stop
             step = cols.step if cols.step else 1
             return list(range(start, stop, step))
