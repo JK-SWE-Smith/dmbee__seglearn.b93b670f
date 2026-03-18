@@ -314,7 +314,7 @@ def waveform_length(X):
 def root_mean_square(X):
     """ root mean square for each variable in the segmented time series """
     segment_width = X.shape[1]
-    return np.sqrt(np.sum(X * X, axis=1) / segment_width)
+    return np.sqrt(np.sum(X * X, axis=0) / segment_width)
 
 
 def emg_var(X):
