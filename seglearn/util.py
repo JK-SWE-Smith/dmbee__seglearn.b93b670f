@@ -239,6 +239,11 @@ def segmented_prediction_to_series(yp, step, width, categorical_target=False):
     """
     # average regression predictions if highly overlapping
     if not categorical_target and step < 0.5 * width:
+        yt = np.repeat(yp[0:-1], step, axis=0)
+        ye = np.repeat(yp[-1:], width, axis=0)
+        yt = np.append(yt, ye, axis=0)
+        return yt
+    else:
         mask = segmentation_mask(len(yp), step, width)
         counts = np.bincount(mask)
         yt = np.repeat(yp, width, axis=0)
@@ -250,11 +255,6 @@ def segmented_prediction_to_series(yp, step, width, categorical_target=False):
                 [np.nan_to_num(np.bincount(mask, weights=yt[:, i]) / counts)
                  for i in range(yt.shape[1])]
             )
-        return yt
-    else:
-        yt = np.repeat(yp[0:-1], step, axis=0)
-        ye = np.repeat(yp[-1:], width, axis=0)
-        yt = np.append(yt, ye, axis=0)
         return yt
 
 
