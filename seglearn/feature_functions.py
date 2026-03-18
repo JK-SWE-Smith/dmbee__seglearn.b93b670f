@@ -187,7 +187,7 @@ def skew(X):
 
 def kurt(X):
     """ kurtosis for each variable in a segmented time series """
-    return stats.kurtosis(X, axis=1)
+    return stats.kurtosis(X, axis=0)
 
 
 def mean_diff(X):
