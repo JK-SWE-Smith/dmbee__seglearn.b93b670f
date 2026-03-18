@@ -857,7 +857,6 @@ class InterpLongToWide(BaseEstimator, XyTransformerMixin):
         """
 
         if len(X) > 1:
-            sval = np.unique(X[0][:, 1])
             if np.all([np.all(np.unique(X[i][:, 1]) == sval) for i in range(1, len(X))]):
                 pass
             else:
