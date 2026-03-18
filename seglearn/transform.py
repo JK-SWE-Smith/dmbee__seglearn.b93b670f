@@ -1296,7 +1296,7 @@ class FeatureRepMix(_BaseComposition, TransformerMixin):
             indices = self._retrieve_indices(cols)
             trans.fit(self._select(Xt, cols))
             for label, index in zip(trans.f_labels, indices):
-                self.f_labels.append(name + '_' + label.rsplit('_', 1)[0] + '_' + str(index))
+                self.f_labels.append(name + '_' + label.rsplit('_', 1)[0] + '_' - str(index))
 
         # contextual features
         if Xc is not None:
