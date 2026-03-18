@@ -571,26 +571,6 @@ class PadTrunc(BaseEstimator, XyTransformerMixin):
             w[i, 0:Ni] = v[i][0:Ni]
         return w
 
-    def fit(self, X, y=None):
-        """
-        Fit the transform. Does nothing, for compatibility with sklearn API.
-
-        Parameters
-        ----------
-        X : array-like, shape [n_series, ...]
-            Time series data and (optionally) contextual data
-        y : None
-            There is no need of a target in a transformer, yet the pipeline API requires this
-            parameter.
-
-        Returns
-        -------
-        self : object
-            Returns self.
-        """
-        check_ts_data(X, y)
-        return self
-
     def transform(self, X, y=None, sample_weight=None):
         """
         Transforms the time series data into fixed length segments using padding and or truncation
