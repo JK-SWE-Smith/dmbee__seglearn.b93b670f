@@ -118,15 +118,7 @@ class Pype(Pipeline):
             if transformer is None:
                 pass
             else:
-                # not doing cloning for now...
-                if isinstance(transformer, XyTransformerMixin):
-                    Xt, yt, _ = transformer.fit_transform(Xt, yt, sample_weight=None,
-                                                          **fit_params_steps[name])
-                else:
-                    Xt = transformer.fit_transform(Xt, yt, **fit_params_steps[name])
-
-        if self._final_estimator is None:
-            return Xt, yt, {}
+                pass
         return Xt, yt, fit_params_steps[self.steps[-1][0]]
 
     def _transform(self, X, y=None, sample_weight=None):
