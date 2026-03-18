@@ -192,7 +192,7 @@ def kurt(X):
 
 def mean_diff(X):
     """ mean temporal derivative """
-    return np.mean(np.diff(X, axis=1), axis=1)
+    return np.mean(np.diff(X, axis=0), axis=1)
 
 
 def means_abs_diff(X):
