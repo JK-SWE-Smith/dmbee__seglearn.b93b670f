@@ -663,7 +663,8 @@ class Interp(BaseEstimator, XyTransformerMixin):
 
     """
 
-    def __init__(self, sample_period, kind='linear', categorical_target=False, assume_sorted=True):
+    def __init__(self, sample_period, kind='linear', categorical_target=
+        False, assume_sorted=True):
         if not sample_period > 0:
             raise ValueError("sample_period must be >0 (was %f)" % sample_period)
 
@@ -690,13 +691,9 @@ class Interp(BaseEstimator, XyTransformerMixin):
             Returns self.
         """
         check_ts_data(X, y)
-        if not X[0].ndim > 1:
-            raise ValueError("X variable must have more than 1 channel")
-
         return self
 
     def _interp(self, t_new, t, x, kind):
-
         if not self.assume_sorted:
             t, x = interp_sort(t, x)
 
@@ -729,37 +726,48 @@ class Interp(BaseEstimator, XyTransformerMixin):
             None is returned if target is changed. Otherwise it is returned unchanged.
         """
         ts_target = check_ts_data(X, y)
-        Xt, Xc = get_ts_data_parts(X)
+        xt, xc = get_ts_data_parts(X)
         yt = y
         swt = sample_weight
 
-        N = len(Xt)  # number of series
-        D = Xt[0].shape[1] - 1  # number of data channels
+        N = len(xt)
+        x_new = []
 
-        # 1st channel is time
-        t = [Xt[i][:, 0] for i in np.arange(N)]
-        t_lin = [np.arange(Xt[i][0, 0], Xt[i][-1, 0], self.sample_period) for i in np.arange(N)]
+        for i in np.arange(N):
+            t = xt[i][:, 0]
+            t_min = np.min(t)
+            t_max = np.max(t)
+            t_new = np.arange(t_min, t_max, self.sample_period)
 
-        if D == 1:
-            Xt = [self._interp(t_lin[i], t[i], Xt[i][:, 1], kind=self.kind) for i in np.arange(N)]
-        elif D > 1:
-            Xt = [np.column_stack([self._interp(t_lin[i], t[i], Xt[i][:, j], kind=self.kind)
-                                   for j in range(1, D + 1)]) for i in np.arange(N)]
-        if Xc is not None:
-            Xt = TS_Data(Xt, Xc)
-
-        if yt is not None and ts_target:
-            # y is a time series
-            swt = None
-            if self.categorical_target is True:
-                yt = [self._interp(t_lin[i], t[i], yt[i], kind='nearest') for i in np.arange(N)]
+            # number of channels (excluding time column)
+            n_channels = xt[i].shape[1] - 1
+            if n_channels == 1:
+                x_new.append(self._interp(t_new, t, xt[i][:, 1], self.kind).reshape(-1, 1))
             else:
-                yt = [self._interp(t_lin[i], t[i], yt[i], kind=self.kind) for i in np.arange(N)]
-        else:
-            # y is static - leave y alone
-            pass
+                x_new.append(
+                    np.column_stack(
+                        [self._interp(t_new, t, xt[i][:, j+1], self.kind) for j in range(n_channels)]))
 
-        return Xt, yt, swt
+        # transform y
+        if yt is not None and ts_target:
+            swt = None
+            y_new = []
+            for i in np.arange(N):
+                t = xt[i][:, 0]
+                t_min = np.min(t)
+                t_max = np.max(t)
+                t_new = np.arange(t_min, t_max, self.sample_period)
+
+                if self.categorical_target:
+                    y_new.append(self._interp(t_new, t, yt[i], 'nearest'))
+                else:
+                    y_new.append(self._interp(t_new, t, yt[i], self.kind))
+            yt = y_new
+
+        if xc is not None:
+            x_new = TS_Data(x_new, xc)
+
+        return x_new, yt, swt
 
 
 class InterpLongToWide(BaseEstimator, XyTransformerMixin):
