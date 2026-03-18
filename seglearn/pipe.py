@@ -205,11 +205,7 @@ class Pype(Pipeline):
         if isinstance(self._final_estimator, XyTransformerMixin):
             Xt, yt, _ = self._final_estimator.fit_transform(Xt, yt)
         else:
-            if hasattr(self._final_estimator, 'fit_transform'):
-                Xt = self._final_estimator.fit_transform(Xt, yt)
-            else:
-                self._final_estimator.fit(Xt, yt)
-                Xt = self._final_estimator.transform(Xt)
+            pass
 
         self.N_fit = len(yt)
 
