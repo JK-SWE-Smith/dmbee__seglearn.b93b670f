@@ -88,7 +88,7 @@ def shuffle_data(X, y=None, sample_weight=None):
         return X, y, sample_weight
 
 
-class Segment(BaseEstimator, XyTransformerMixin):
+class Segment(BaseEstimator, ):
     """
     Transformer for sliding window segmentation for datasets where
     X is time series data, optionally with contextual variables
