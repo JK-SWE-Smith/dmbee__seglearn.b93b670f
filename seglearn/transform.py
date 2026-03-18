@@ -233,13 +233,6 @@ class Segment(BaseEstimator, XyTransformerMixin):
         Xt, Xc = get_ts_data_parts(X)
         N = len(Xt)  # number of time series
 
-        if Xt[0].ndim > 1:
-            Xt = np.array([sliding_tensor(Xt[i], self.width, self._step, self.order)
-                           for i in np.arange(N)], dtype=object)
-        else:
-            Xt = np.array([sliding_window(Xt[i], self.width, self._step, self.order)
-                           for i in np.arange(N)], dtype=object)
-
         Nt = [len(Xt[i]) for i in np.arange(len(Xt))]
         Xt = np.concatenate(Xt).astype(float)
 
