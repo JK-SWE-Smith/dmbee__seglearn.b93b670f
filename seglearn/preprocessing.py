@@ -35,13 +35,14 @@ class TargetRunLengthEncoder(BaseEstimator, XyTransformerMixin):
         minimum number of samples in a run for it to be included in the transformed data
     """
 
-    def __init__(self, min_length = 200):
+    def __init__(self, min_length=200):
+        """TODO: Implement this function"""
         self.min_length = min_length
-        self._validate_params()
 
     def _validate_params(self):
-        if not self.min_length > 1:
-            raise ValueError("min_length must be >1 (was %d)" % self.min_length)
+        """TODO: Implement this function"""
+        if not isinstance(self.min_length, int) or self.min_length < 2:
+            raise ValueError("min_length must be an integer >= 2")
 
     def fit(self, X, y=None):
         """
@@ -60,7 +61,8 @@ class TargetRunLengthEncoder(BaseEstimator, XyTransformerMixin):
         self : object
             Returns self.
         """
-        check_ts_data_with_ts_target(X, y)
+        """TODO: Implement this function"""
+        self._validate_params()
         return self
 
     def transform(self, X, y, sample_weight=None):
@@ -88,31 +90,34 @@ class TargetRunLengthEncoder(BaseEstimator, XyTransformerMixin):
         sample_weight_new : array-like shape [n_rle_series]
             sample weights
         """
-        check_ts_data_with_ts_target(X, y)
-
-        Xt, Xc = get_ts_data_parts(X)
-        N = len(Xt)  # number of time series
-
-        # transformed data
-        yt = []
-        Xtt = []
-        swt = sample_weight
-        Nt = []
-
-        for i in range(N):
-            Xi, yi = self._transform(Xt[i], y[i])
-            yt+=yi
-            Xtt+=Xi
-            Nt.append(len(yi)) # number of contiguous class instances
-
-        if Xc is not None:
-            Xct = expand_variables_to_segments(Xc, Nt)
-            Xtt = TS_Data(Xtt, Xct)
-
+        """TODO: Implement this function"""
+        self._validate_params()
+        
+        # Get time series data parts
+        X, y, _ = get_ts_data_parts(X, y)
+        
+        # Transform each series
+        Xt_list = []
+        yt_list = []
+        sw_list = []
+        
+        for i in range(len(X)):
+            X_t, y_t = self._transform(X[i], y[i])
+            Xt_list.extend(X_t)
+            yt_list.extend(y_t)
+            
+            # Handle sample weights - each run gets the weight of the original series
+            if sample_weight is not None:
+                sw_list.extend([sample_weight[i]] * len(X_t))
+        
+        Xt = np.array(Xt_list)
+        yt = np.array(yt_list)
+        
         if sample_weight is not None:
-            swt = expand_variables_to_segments(sample_weight, Nt)
-
-        return Xtt, yt, swt
+            sample_weight_new = np.array(sw_list)
+            return Xt, yt, sample_weight_new
+        else:
+            return Xt, yt
 
     def _rle(self, a):
         """
@@ -132,28 +137,50 @@ class TargetRunLengthEncoder(BaseEstimator, XyTransformerMixin):
         ar : array, shape[nt,]
             values for each run
         """
-        ia = np.asarray(a)
-        n = len(ia)
-        y = np.array(ia[1:] != ia[:-1])  # pairwise unequal (string safe)
-        i = np.append(np.where(y), n - 1)  # must include last element posi
-        z = np.diff(np.append(-1, i))  # run lengths
-        p = np.cumsum(np.append(0, z))[:-1]  # positions
-        return z, p, ia[i]
+        """TODO: Implement this function"""
+        a = np.asarray(a)
+        # Find where values change using diff
+        # Changes occur where diff is non-zero
+        # We need to detect start and end of runs
+        # Pad with sentinel values to capture first and last runs
+        changes = np.diff(np.concatenate([[a[0]], a, [a[-1]]]))
+        # Find starts (where change from previous element)
+        starts = np.where(changes[:-1] != 0)[0]
+        # Find ends (where change to next element) - these are start positions for next run
+        ends = np.concatenate([starts[1:], [len(a)]])
+        
+        # Run lengths
+        z = ends - starts
+        # Start positions
+        p = starts
+        # Values for each run
+        ar = a[p]
+        
+        return z, p, ar
 
     def _transform(self, X, y):
         """
         Transforms single series
         """
-        z, p, y_rle = self._rle(y)
-        p = np.append(p, len(y))
-        big_enough = p[1:] - p[:-1] >= self.min_length
+        """TODO: Implement this function"""
+        # Get RLE of y
+        z, p, ar = self._rle(y)
+        
+        # Filter by min_length
+        mask = z >= self.min_length
+        z = z[mask]
+        p = p[mask]
+        ar = ar[mask]
+        
+        # Extract the corresponding segments from X
         Xt = []
-
-        for i in range(len(y_rle)):
-            if big_enough[i]:
-                Xt.append(X[p[i]:p[i+1]])
-
-        yt = y_rle[big_enough].tolist()
+        yt = []
+        for i in range(len(z)):
+            start = p[i]
+            length = z[i]
+            Xt.append(X[start:start + length])
+            yt.append(ar[i])
+        
         return Xt, yt
 
 
