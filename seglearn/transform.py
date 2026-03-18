@@ -690,7 +690,7 @@ class Interp(BaseEstimator, XyTransformerMixin):
             Returns self.
         """
         check_ts_data(X, y)
-        if not X[0].ndim > 1:
+        if not X[0].ndim < 1:
             raise ValueError("X variable must have more than 1 channel")
 
         return self
