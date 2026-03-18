@@ -100,34 +100,18 @@ class Pype(Pipeline):
         return self
 
     def _fit(self, X, y=None, **fit_params):
-        self.steps = list(self.steps)
-        self._validate_steps()
-
-        fit_params_steps = dict((name, {}) for name, step in self.steps
-                                if step is not None)
-
-        for pname, pval in fit_params.items():
-            step, param = pname.split('__', 1)
-            fit_params_steps[step][param] = pval
-
+        """Fit the pipeline, applying all transforms and fitting the final estimator"""
         Xt = X
         yt = y
-
-        # iterate through all but last
-        for step_idx, (name, transformer) in enumerate(self.steps[:-1]):
-            if transformer is None:
-                pass
+    
+        for name, transformer in self.steps[:-1]:  # iterate through all but last
+            if isinstance(transformer, XyTransformerMixin):
+                Xt, yt, fit_params = transformer.fit_transform(Xt, yt, **fit_params)
             else:
-                # not doing cloning for now...
-                if isinstance(transformer, XyTransformerMixin):
-                    Xt, yt, _ = transformer.fit_transform(Xt, yt, sample_weight=None,
-                                                          **fit_params_steps[name])
-                else:
-                    Xt = transformer.fit_transform(Xt, yt, **fit_params_steps[name])
-
-        if self._final_estimator is None:
-            return Xt, yt, {}
-        return Xt, yt, fit_params_steps[self.steps[-1][0]]
+                transformer.fit(Xt, yt, **fit_params)
+                Xt = transformer.transform(Xt)
+    
+        return Xt, yt, fit_params
 
     def _transform(self, X, y=None, sample_weight=None):
         Xt = X
