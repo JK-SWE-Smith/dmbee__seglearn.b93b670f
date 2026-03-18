@@ -842,7 +842,7 @@ class InterpLongToWide(BaseEstimator, XyTransformerMixin):
             Returns self.
         """
         self._check_data(X)
-        if not X[0].ndim >= 2:
+        if not X[0].ndim > 2:
             raise ValueError("X input must be 2 dim array or greater")
         return self
 
