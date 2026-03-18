@@ -33,10 +33,6 @@ def get_ts_data_parts(X):
 
     if isinstance(X, TS_Data):
         return X.ts_data, X.context_data
-    elif isinstance(X, DataFrame):
-        return X.ts_data.values, X.drop(columns=['ts_data']).values
-    else:
-        return X, None
 
 def check_ts_data(X, y=None):
     """
