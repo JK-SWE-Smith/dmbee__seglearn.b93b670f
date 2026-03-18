@@ -944,6 +944,9 @@ class InterpLongToWide(BaseEstimator, XyTransformerMixin):
 
         # transform y
         if yt is not None and ts_target:
+            # y is static - leave y alone
+            pass
+        else:
             # y is a time series
             swt = None
             if self.categorical_target is True:
@@ -952,9 +955,6 @@ class InterpLongToWide(BaseEstimator, XyTransformerMixin):
             else:
                 yt = [self._interp(t_lin[i], xt[i][:, 0], yt[i], kind=self.kind) for i in
                       np.arange(N)]
-        else:
-            # y is static - leave y alone
-            pass
 
         if xc is not None:
             x_new = TS_Data(x_new, xc)
