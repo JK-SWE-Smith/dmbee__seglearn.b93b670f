@@ -556,20 +556,41 @@ class PadTrunc(BaseEstimator, XyTransformerMixin):
 
     def __init__(self, width=100):
         if not width >= 1:
-            raise ValueError("width must be >= 1 (was %d)" % width)
+            raise ValueError("width must be >=1 (was %d)" % width)
         self.width = width
 
     def _mv_resize(self, v):
-        N = len(v)
-        if v[0].ndim > 1:
-            D = v[0].shape[1]
-            w = np.zeros((N, self.width, D))
+        """Resize a univariate or multivariate time series to the target width.
+        
+        Parameters
+        ----------
+        v : array-like, shape [n_samples, n_features] or [n_samples]
+            time series data
+            
+        Returns
+        -------
+        v_resized : array-like, shape [width, n_features] or [width]
+            resized time series
+        """
+        if v.ndim == 1:
+            # Univariate time series
+            n_samples = len(v)
+            if n_samples >= self.width:
+                return v[:self.width].copy()
+            else:
+                result = np.zeros(self.width)
+                result[:n_samples] = v
+                return result
         else:
-            w = np.zeros((N, self.width), dtype=float)
-        for i in np.arange(N):
-            Ni = min(self.width, len(v[i]))
-            w[i, 0:Ni] = v[i][0:Ni]
-        return w
+            # Multivariate time series
+            n_samples = v.shape[0]
+            n_features = v.shape[1]
+            if n_samples >= self.width:
+                return v[:self.width, :].copy()
+            else:
+                result = np.zeros((self.width, n_features))
+                result[:n_samples, :] = v
+                return result
 
     def fit(self, X, y=None):
         """
@@ -619,18 +640,16 @@ class PadTrunc(BaseEstimator, XyTransformerMixin):
         yt = y
         swt = sample_weight
 
-        Xt = self._mv_resize(Xt)
+        # Resize each time series in X
+        Xt = np.array([self._mv_resize(xi) for xi in Xt])
 
+        # Resize y if it is a time series
+        if yt is not None and ts_target:
+            yt = np.array([self._mv_resize(yi) for yi in yt])
+
+        # Reconstruct TS_Data if contextual data exists
         if Xc is not None:
             Xt = TS_Data(Xt, Xc)
-
-        if yt is not None and ts_target:
-            # y is a time series
-            yt = self._mv_resize(yt)
-            swt = None
-        elif yt is not None:
-            # todo: is this needed?
-            yt = np.array(yt)
 
         return Xt, yt, swt
 
