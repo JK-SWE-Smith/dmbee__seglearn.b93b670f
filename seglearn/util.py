@@ -30,11 +30,13 @@ def get_ts_data_parts(X):
         contextual variables
 
     """
-
     if isinstance(X, TS_Data):
-        return X.ts_data, X.context_data
-    elif isinstance(X, DataFrame):
-        return X.ts_data.values, X.drop(columns=['ts_data']).values
+        return X.t, X.c
+    elif isinstance(X, tuple):
+        if len(X) == 2:
+            return X[0], X[1]
+        else:
+            raise ValueError("Invalid X tuple length")
     else:
         return X, None
 
