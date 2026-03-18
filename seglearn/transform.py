@@ -146,16 +146,26 @@ class Segment(BaseEstimator, XyTransformerMixin):
         self._validate_params()
 
     def _validate_params(self):
-        if not self.width >= 1:
-            raise ValueError("width must be >=1 (was %d)" % self.width)
-        if self.overlap is not None and not (0.0 <= self.overlap <= 1.0):
-            raise ValueError("overlap must be >=0 and <=1.0 (was %.2f)" % self.overlap)
-        if self.step is not None and not (1 <= self.step <= self.width):
-            raise ValueError('step must be >=1 and <=width=%s (was %s)' % (self.width, self.step))
-        if self.overlap is None and self.step is None:
-            raise ValueError('Either overlap or step must be set to a valid number')
-        if not self.order in ('C', 'F'):
-            raise ValueError('order must be either "C" or "F" (was %s' % self.order)
+        """TODO: Implement this function"""
+        if not isinstance(self.width, int) or not self.width > 0:
+            raise ValueError("width must be an integer > 0 (was %s)" % self.width)
+
+        if self.step is not None:
+            if not isinstance(self.step, int) or not 1 <= self.step <= self.width:
+                raise ValueError("step must be an integer in range [1, width] (was %d)" % self.step)
+        else:
+            if self.overlap is not None:
+                if not 0.0 <= self.overlap <= 1.0:
+                    raise ValueError("overlap must be in range [0, 1] (was %f)" % self.overlap)
+
+        if not callable(self.y_func):
+            raise TypeError("y_func must be callable")
+
+        if not isinstance(self.shuffle, bool):
+            raise TypeError("shuffle must be a boolean")
+
+        if self.order not in ['C', 'F']:
+            raise ValueError("order must be either 'C' or 'F' (was %s)" % self.order)
 
     @property
     def _step(self):
