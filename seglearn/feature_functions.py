@@ -261,7 +261,6 @@ def corr2(X):
         return np.zeros(N, dtype=float)
 
     trii = np.triu_indices(D, k=1)
-    DD = len(trii[0])
     r = np.zeros((N, DD))
     for i in np.arange(N):
         rmat = np.corrcoef(X[i])  # get the ith window from each signal, result will be DxD
