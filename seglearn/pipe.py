@@ -286,9 +286,6 @@ class Pype(Pipeline):
         if swt is not None:
             score_params['sample_weight'] = swt
 
-        if self.scorer is None:
-            return self._final_estimator.score(Xt, yt, **score_params)
-
         return self.scorer(self._final_estimator, Xt, yt, **score_params)
 
     def predict_proba(self, X):
