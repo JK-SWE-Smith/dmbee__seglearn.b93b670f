@@ -364,7 +364,7 @@ class SegmentXY(Segment):
         warnings.warn("deprecated, use Segment class", DeprecationWarning)
 
 
-class SegmentXYForecast(Segment):
+class SegmentXYForecast():
     """
     Forecast sliding window segmentation for time series or sequence datasets
 
