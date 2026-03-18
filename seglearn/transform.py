@@ -535,9 +535,20 @@ def sliding_tensor(mv_time_series, width, step, order='F'):
     data : array like shape [n_segments, width, n_variables]
         segmented multivariate time series data
     """
-    D = mv_time_series.shape[1]
-    data = [sliding_window(mv_time_series[:, j], width, step, order) for j in range(D)]
-    return np.stack(data, axis=2)
+    n_samples = mv_time_series.shape[0]
+    n_segments = 1 + (n_samples - width) // step
+    
+    # Create segments using sliding window
+    segments = [mv_time_series[i*step:i*step + width] for i in range(n_segments)]
+    
+    # Stack into array of shape [n_segments, width, n_variables]
+    data = np.stack(segments, axis=0)
+    
+    # Handle ordering
+    if order == 'F':
+        return data
+    else:
+        return np.ascontiguousarray(data)
 
 
 class PadTrunc(BaseEstimator, XyTransformerMixin):
