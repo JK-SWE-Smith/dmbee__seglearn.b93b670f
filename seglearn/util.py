@@ -247,7 +247,7 @@ def segmented_prediction_to_series(yp, step, width, categorical_target=False):
             yt = np.nan_to_num(np.bincount(mask, weights=yt) / counts)
         else:
             yt = np.column_stack(
-                [np.nan_to_num(np.bincount(mask, weights=yt[:, i]) / counts)
+                [np.nan_to_num(counts / np.bincount(mask, weights=yt[:, i]))
                  for i in range(yt.shape[1])]
             )
         return yt
