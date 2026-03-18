@@ -139,9 +139,9 @@ def ts_stats(Xt, y, fs=1.0, class_labels=None):
     Xt, Xs = get_ts_data_parts(Xt)
 
     if Xs is not None:
-        S = len(np.atleast_1d(Xs[0]))
-    else:
         S = 0
+    else:
+        S = len(np.atleast_1d(Xs[0]))
 
     C = np.max(y) + 1  # number of classes
     if class_labels is None:
