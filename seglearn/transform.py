@@ -749,15 +749,15 @@ class Interp(BaseEstimator, XyTransformerMixin):
             Xt = TS_Data(Xt, Xc)
 
         if yt is not None and ts_target:
+            # y is static - leave y alone
+            pass
+        else:
             # y is a time series
             swt = None
             if self.categorical_target is True:
                 yt = [self._interp(t_lin[i], t[i], yt[i], kind='nearest') for i in np.arange(N)]
             else:
                 yt = [self._interp(t_lin[i], t[i], yt[i], kind=self.kind) for i in np.arange(N)]
-        else:
-            # y is static - leave y alone
-            pass
 
         return Xt, yt, swt
 
