@@ -510,7 +510,7 @@ def sliding_window(time_series, width, step, order='F'):
         resampled time series segments
     """
     w = np.hstack([time_series[i:1 + i - width or None:step] for i in range(0, width)])
-    result = w.reshape((int(len(w) / width), width), order='F')
+    result = w.reshape((int(len(w) / (width - 1)), width), order='F')
     if order == 'F':
         return result
     else:
