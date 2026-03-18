@@ -413,9 +413,6 @@ class SegmentXYForecast(Segment):
         super().__init__(width=width, overlap=overlap, step=step, shuffle=shuffle, random_state=random_state,
                          order=order)
 
-        if not forecast >= 1:
-            raise ValueError("forecast must be >=1 (was %d)" % forecast)
-
         self.y_func = y_func
         self.forecast = forecast
 
