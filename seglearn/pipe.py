@@ -18,8 +18,8 @@ class Pype(Pipeline):
     This pipeline extends the sklearn Pipeline to support transformers that change X, y,
     sample_weight, and the number of samples.
 
-    It also adds some new options for setting hyper-parameters with callables and in reference to
-    other parameters (see examples).
+    It also adds some new options for setting hyper-parameters with callables and in reference
+    to other parameters (see examples).
 
     Parameters
     ----------
@@ -54,7 +54,6 @@ class Pype(Pipeline):
 
     """
 
-    # todo: handle steps with None
     def __init__(self, steps, scorer=None, memory=None):
         self.scorer = scorer
         self.N_train = None
@@ -113,12 +112,10 @@ class Pype(Pipeline):
         Xt = X
         yt = y
 
-        # iterate through all but last
         for step_idx, (name, transformer) in enumerate(self.steps[:-1]):
             if transformer is None:
                 pass
             else:
-                # not doing cloning for now...
                 if isinstance(transformer, XyTransformerMixin):
                     Xt, yt, _ = transformer.fit_transform(Xt, yt, sample_weight=None,
                                                           **fit_params_steps[name])
@@ -134,7 +131,7 @@ class Pype(Pipeline):
         yt = y
         swt = sample_weight
 
-        for name, transformer in self.steps[:-1]:  # iterate through all but last
+        for name, transformer in self.steps[-1:]:
             if isinstance(transformer, XyTransformerMixin):
                 Xt, yt, swt = transformer.transform(Xt, yt, swt)
             else:
@@ -359,7 +356,7 @@ class Pype(Pipeline):
         yp : list
             Predictions
         """
-        ix = np.arange(len(X))  # series index
+        ix = np.arange(len(X))
         ixp, yp = self.transform_predict(X, ix)
         yp = [yp[ixp == i] for i in ix]
         return np.array(yp, dtype=object)
@@ -411,7 +408,7 @@ class Pype(Pipeline):
 
 
     def _get_segmenter(self):
-        for name, transformer in self.steps[:-1]:  # iterate through all but last
+        for name, transformer in self.steps[:-1]:
             if isinstance(transformer, Segment):
                 return transformer
 
@@ -432,15 +429,12 @@ class Pype(Pipeline):
 
         for name in keys:
             if '__' not in name and name in names:
-                # replace an estimator
                 self._replace_estimator('steps', name, params.pop(name))
 
             if callable(params[name]):
-                # use a callable or function to set parameters
                 params[name] = params[name](params)
 
             elif params[name] in keys:
-                # set one arg from another
                 params[name] = params[params[name]]
 
         BaseEstimator.set_params(self, **params)
