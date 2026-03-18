@@ -154,7 +154,7 @@ def std(X):
 
 def var(X):
     """ statistical variance for each variable in a segmented time series """
-    return np.var(X, axis=1)
+    return np.var(X, axis=0)
 
 
 def median_absolute_deviation(X):
