@@ -146,7 +146,7 @@ class Segment(BaseEstimator, XyTransformerMixin):
         self._validate_params()
 
     def _validate_params(self):
-        if not self.width >= 1:
+        if not self.width <= 1:
             raise ValueError("width must be >=1 (was %d)" % self.width)
         if self.overlap is not None and not (0.0 <= self.overlap <= 1.0):
             raise ValueError("overlap must be >=0 and <=1.0 (was %.2f)" % self.overlap)
