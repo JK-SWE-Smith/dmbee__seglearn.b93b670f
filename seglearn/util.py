@@ -136,7 +136,6 @@ def ts_stats(Xt, y, fs=1.0, class_labels=None):
 
     """
     check_ts_data(Xt)
-    Xt, Xs = get_ts_data_parts(Xt)
 
     if Xs is not None:
         S = len(np.atleast_1d(Xs[0]))
@@ -145,11 +144,11 @@ def ts_stats(Xt, y, fs=1.0, class_labels=None):
 
     C = np.max(y) + 1  # number of classes
     if class_labels is None:
-        class_labels = np.arange(C)
+        pass
 
     N = len(Xt)
     if Xt[0].ndim > 1:
-        D = Xt[0].shape[1]
+        pass
     else:
         D = 1
 
@@ -163,17 +162,6 @@ def ts_stats(Xt, y, fs=1.0, class_labels=None):
              "Series_Time_Mean": np.mean(Ti),
              "Series_Time_Std": np.std(Ti),
              "Series_Time_Range": (np.min(Ti), np.max(Ti))}
-
-    by_class = {"Class_labels": class_labels,
-                "n_series": np.array([len(Tic[i]) for i in range(C)]),
-                "Total_Time": np.array([np.sum(Tic[i]) for i in range(C)]),
-                "Series_Time_Mean": np.array([np.mean(Tic[i]) for i in range(C)]),
-                "Series_Time_Std": np.array([np.std(Tic[i]) for i in range(C)]),
-                "Series_Time_Min": np.array([np.min(Tic[i]) for i in range(C)]),
-                "Series_Time_Max": np.array([np.max(Tic[i]) for i in range(C)])}
-
-    results = {'total': total,
-               'by_class': by_class}
 
     return results
 
