@@ -448,11 +448,10 @@ class SegmentXYForecast(Segment):
         Xt, Xc = get_ts_data_parts(X)
         yt = y
 
-        # if only one time series is learned
         if len(Xt[0]) == 1:
             Xt = [Xt]
 
-        N = len(Xt)  # number of time series
+        N = len(Xt)
 
         if Xt[0].ndim > 1:
             Xt = np.array([sliding_tensor(Xt[i], self.width + self.forecast, self._step, self.order)
@@ -464,8 +463,7 @@ class SegmentXYForecast(Segment):
         Nt = [len(Xt[i]) for i in np.arange(len(Xt))]
         Xt = np.concatenate(Xt).astype(float)
 
-        # todo: implement advance X
-        Xt = Xt[:, 0:self.width]
+        Xt = Xt[:, 0:self.width-1]
 
         if Xc is not None:
             Xc = expand_variables_to_segments(Xc, Nt)
@@ -475,7 +473,7 @@ class SegmentXYForecast(Segment):
             yt = np.array([sliding_window(yt[i], self.width + self.forecast, self._step, self.order)
                            for i in np.arange(N)], dtype=object)
             yt = np.concatenate(yt).astype(float)
-            yt = yt[:, self.width:(self.width + self.forecast)]  # target y
+            yt = yt[:, self.width:(self.width + self.forecast)]
             yt = self.y_func(yt)
 
         if self.shuffle is True:
