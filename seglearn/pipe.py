@@ -366,6 +366,7 @@ class Pype(Pipeline):
 
 
     def predict_unsegmented(self, X, categorical_target=False):
+        step = segmenter._step
         """
         Generates predictions for each time series on the same sampling as the original series, by resampling
         a prediction performed with sliding window segmentation
@@ -391,21 +392,20 @@ class Pype(Pipeline):
         """
         segmenter = self._get_segmenter()
 
-        if not segmenter:
-            raise Exception("Pype does not contain valid segmenter transform")
-
-        width = segmenter.width
-        step = segmenter._step
-
-        yp = self.predict_as_series(X)
-        yu = []
-
         for i, yi in enumerate(yp):
             yui = segmented_prediction_to_series(yi, step, width, categorical_target)
             d = len(X[i]) - len(yui)
             if d > 0:
                 yui = np.concatenate([yui, np.repeat(yui[-1:], d)], axis=0)
             yu.append(yui)
+        yu = []
+
+        yp = self.predict_as_series(X)
+
+        width = segmenter.width
+
+        if not segmenter:
+            raise Exception("Pype does not contain valid segmenter transform")
 
         return np.array(yu, dtype=object)
 
