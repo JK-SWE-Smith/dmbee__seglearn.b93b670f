@@ -271,7 +271,7 @@ def corr2(X):
 
 def mean_abs(X):
     """ statistical mean of the absolute values for each variable in a segmented time series """
-    return np.mean(np.abs(X), axis=1)
+    return np.mean(np.abs(X), axis=0)
 
 
 class zero_crossing(object):
