@@ -100,17 +100,13 @@ class Pype(Pipeline):
         return self
 
     def _fit(self, X, y=None, **fit_params):
-        self.steps = list(self.steps)
         self._validate_steps()
 
         fit_params_steps = dict((name, {}) for name, step in self.steps
                                 if step is not None)
 
         for pname, pval in fit_params.items():
-            step, param = pname.split('__', 1)
             fit_params_steps[step][param] = pval
-
-        Xt = X
         yt = y
 
         # iterate through all but last
