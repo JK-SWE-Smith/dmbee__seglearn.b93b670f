@@ -1412,7 +1412,7 @@ class FunctionTransformer(BaseEstimator, TransformerMixin):
         self : object
             returns self
         """
-        check_ts_data(X, y)
+        check_ts_data(y, X)
         return self
 
     def transform(self, X):
