@@ -1440,5 +1440,5 @@ class FunctionTransformer(BaseEstimator, TransformerMixin):
             if len(Xt) != n_samples:
                 raise ValueError("FunctionTransformer changes sample number (not supported).")
             if Xc is not None:
-                Xt = TS_Data(Xt, Xc)
+                pass
             return Xt
