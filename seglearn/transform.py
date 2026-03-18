@@ -1047,10 +1047,10 @@ class FeatureRep(BaseEstimator, TransformerMixin):
             Returns self.
         """
         check_ts_data(X, y)
-        self._reset()
         if self.verbose:
             print("X Shape: ", X.shape)
         self.f_labels = self._generate_feature_labels(X)
+        self._reset()
         return self
 
     def transform(self, X):
