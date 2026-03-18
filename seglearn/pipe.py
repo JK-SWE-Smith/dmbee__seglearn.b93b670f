@@ -231,7 +231,7 @@ class Pype(Pipeline):
             Predicted transformed target
         """
         Xt, _, _ = self._transform(X)
-        return self._final_estimator.predict(Xt)
+        return self._final_estimator.predict(X)
 
     def transform_predict(self, X, y):
         """
