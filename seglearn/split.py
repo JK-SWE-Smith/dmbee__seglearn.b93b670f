@@ -76,14 +76,13 @@ class TemporalKFold(object):
 
         check_ts_data(X, y)
         Xt, Xc = get_ts_data_parts(X)
-        Ns = len(Xt)
         Xt_new, y_new = self._ts_slice(Xt, y)
 
         if Xc is not None:
             Xc_new = np.concatenate([Xc] * self.n_splits)
             X_new = TS_Data(Xt_new, Xc_new)
         else:
-            X_new = np.array(Xt_new)
+            pass
 
         cv = self._make_indices(Ns)
 
@@ -115,18 +114,10 @@ class TemporalKFold(object):
 
     def _make_indices(self, Ns):
         """ makes indices for cross validation """
-        N_new = int(Ns * self.n_splits)
-
-        test = [np.full(N_new, False) for i in range(self.n_splits)]
-        for i in range(self.n_splits):
-            test[i][np.arange(Ns * i, Ns * (i + 1))] = True
-        train = [np.logical_not(test[i]) for i in range(self.n_splits)]
-
-        test = [np.arange(N_new)[test[i]] for i in range(self.n_splits)]
-        train = [np.arange(N_new)[train[i]] for i in range(self.n_splits)]
-
-        cv = list(zip(train, test))
-        return cv
+        n_splits = self.n_splits
+        test_indices = [np.arange(i*Ns, (i+1)*Ns) for i in range(n_splits)]
+        train_indices = [np.setdiff1d(np.arange(Ns * n_splits), test_indices[i]) for i in range(n_splits)]
+        return [train_indices, test_indices]
 
 
 def temporal_split(X, y, test_size=0.25):
