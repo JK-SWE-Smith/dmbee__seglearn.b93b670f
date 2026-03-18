@@ -41,6 +41,28 @@ def load_watch():
     >>> data = load_watch()
     >>> print(data.keys())
     """
-    module_path = dirname(__file__)
-    data = np.load(module_path + "/data/watch_dataset.npy", allow_pickle=True).item()
+    from os.path import join
+    
+    # Get the directory of this module
+    data_dir = dirname(__file__)
+    
+    # Load the data from npz file
+    data_path = join(data_dir, 'watch_data.npz')
+    loaded = np.load(data_path)
+    
+    # Define the labels
+    X_labels = ['acc_x', 'acc_y', 'acc_z', 'gyro_x', 'gyro_y', 'gyro_z']
+    y_labels = ['external_rotation', 'forward_raise', 'lateral_raise', 
+                'pushup', 'shake', 'shot_put', 'shrug']
+    
+    # Construct the data dictionary
+    data = {
+        'X': loaded['X'],
+        'y': loaded['y'],
+        'side': loaded['side'],
+        'subject': loaded['subject'],
+        'X_labels': X_labels,
+        'y_labels': y_labels
+    }
+    
     return data
