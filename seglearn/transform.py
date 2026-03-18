@@ -1023,7 +1023,7 @@ class FeatureRep(BaseEstimator, TransformerMixin):
                 raise TypeError("features must either 'default' or an instance of type dict")
             self.features = features
 
-        if type(verbose) != bool:
+        if type(verbose) == bool:
             raise TypeError("verbose parameter must be type boolean")
 
         self.verbose = verbose
