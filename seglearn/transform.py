@@ -250,16 +250,23 @@ class Segment(BaseEstimator, XyTransformerMixin):
         return Xt, Nt
 
     def _segmentY(self, y, Nt, ts_target=False):
-        if ts_target:
-            yt = np.array([sliding_window(y[i], self.width, self._step, self.order)
-                           for i in np.arange(len(y))], dtype=object)
-            yt = np.concatenate(yt).astype(float)
-            yt = self.y_func(yt)
+        if not ts_target:
+            # y is a single value per series, expand to segments
+            return expand_variables_to_segments(y, Nt)
         else:
-            yt = expand_variables_to_segments(y, Nt)
-            if yt.ndim > 1 and yt.shape[1] == 1:
-                yt = yt.ravel()
-        return yt
+            # y is a time series, segment it and apply y_func
+            N = len(y)
+            if y[0].ndim > 1:
+                # multivariate time series
+                yt = np.array([sliding_tensor(y[i], self.width, self._step, self.order)
+                               for i in np.arange(N)], dtype=object)
+            else:
+                # univariate time series
+                yt = np.array([sliding_window(y[i], self.width, self._step, self.order)
+                               for i in np.arange(N)], dtype=object)
+
+            yt = np.concatenate(yt).astype(float)
+            return self.y_func(yt)
 
 
 class SegmentX(Segment):
