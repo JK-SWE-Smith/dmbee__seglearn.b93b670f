@@ -139,7 +139,7 @@ def vec_sum(X):
 
 def abs_sum(X):
     """ sum of absolute values """
-    return np.sum(np.abs(X), axis=1)
+    return np.sum(np.abs(X), axis=0)
 
 
 def abs_energy(X):
