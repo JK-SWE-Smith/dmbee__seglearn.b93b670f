@@ -237,25 +237,48 @@ def segmented_prediction_to_series(yp, step, width, categorical_target=False):
         resampled prediction
 
     """
-    # average regression predictions if highly overlapping
-    if not categorical_target and step < 0.5 * width:
-        mask = segmentation_mask(len(yp), step, width)
-        counts = np.bincount(mask)
-        yt = np.repeat(yp, width, axis=0)
-
-        if yt.ndim == 1:
-            yt = np.nan_to_num(np.bincount(mask, weights=yt) / counts)
-        else:
-            yt = np.column_stack(
-                [np.nan_to_num(np.bincount(mask, weights=yt[:, i]) / counts)
-                 for i in range(yt.shape[1])]
-            )
-        return yt
+    yp = np.array(yp)
+    N = len(yp)
+    
+    # Calculate the length of the original series
+    N_original = (N - 1) * step + width
+    
+    if categorical_target:
+        # For classification, use majority voting
+        # Find unique classes and create a mapping
+        classes = np.unique(yp)
+        n_classes = len(classes)
+        votes = np.zeros((N_original, n_classes))
+        
+        for i in range(N):
+            start = i * step
+            end = start + width
+            indices = np.arange(start, end)
+            
+            # Find which class this prediction belongs to
+            class_idx = np.where(classes == yp[i])[0][0]
+            votes[indices, class_idx] += 1
+        
+        # Get the class with the most votes for each position
+        yt = classes[np.argmax(votes, axis=1)]
     else:
-        yt = np.repeat(yp[0:-1], step, axis=0)
-        ye = np.repeat(yp[-1:], width, axis=0)
-        yt = np.append(yt, ye, axis=0)
-        return yt
+        # For regression, use mean
+        yt = np.zeros(N_original)
+        count = np.zeros(N_original)
+        
+        for i in range(N):
+            start = i * step
+            end = start + width
+            indices = np.arange(start, end)
+            
+            yt[indices] += yp[i]
+            count[indices] += 1
+        
+        # Avoid division by zero
+        count[count == 0] = 1
+        yt = yt / count
+    
+    return yt
 
 
 def segmentation_mask(N, step, width):
