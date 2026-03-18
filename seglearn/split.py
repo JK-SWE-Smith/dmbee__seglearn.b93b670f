@@ -46,11 +46,13 @@ class TemporalKFold(object):
     """
 
     def __init__(self, n_splits=3):
+        """TODO: Implement this function"""
         if n_splits < 2:
-            raise ValueError("TemporalKFold: n_splits must be >= 2 (set to %d)" % n_splits)
+            raise ValueError("n_splits must be >= 2")
         self.n_splits = n_splits
 
     def __repr__(self):
+        """TODO: Implement this function"""
         return _build_repr(self)
 
     def split(self, X, y):
@@ -73,59 +75,93 @@ class TemporalKFold(object):
         cv : list, shape [2, n_splits]
             Splitting indices
         """
-
+        """TODO: Implement this function"""
         check_ts_data(X, y)
         Xt, Xc = get_ts_data_parts(X)
-        Ns = len(Xt)
-        Xt_new, y_new = self._ts_slice(Xt, y)
-
+        
+        # Split each time series into temporal folds
+        Xs, ys = self._ts_slice(Xt, y)
+        
+        # Create cross-validation indices
+        cv = self._make_indices(len(y))
+        
+        # Combine time series data with contextual data
         if Xc is not None:
-            Xc_new = np.concatenate([Xc] * self.n_splits)
-            X_new = TS_Data(Xt_new, Xc_new)
+            Xc_rep = []
+            for xc in Xc:
+                Xc_rep.extend([xc] * self.n_splits)
+            X = TS_Data(Xs, Xc_rep)
         else:
-            X_new = np.array(Xt_new)
-
-        cv = self._make_indices(Ns)
-
-        return X_new, y_new, cv
+            X = Xs
+        
+        y = ys
+        
+        return X, y, cv
 
     def _ts_slice(self, Xt, y):
         """ takes time series data, and splits each series into temporal folds """
-        Ns = len(Xt)
-        Xt_new = []
-        for i in range(self.n_splits):
-            for j in range(Ns):
-                Njs = int(len(Xt[j]) / self.n_splits)
-                Xt_new.append(Xt[j][(Njs * i):(Njs * (i + 1))])
-        Xt_new = np.array(Xt_new)
-
+        n_splits = self.n_splits
+        Xs = []
+        ys = []
+        
+        # Check if y is a time series or contextual
+        # y is time series if len(np.atleast_1d(y[0])) == len(Xt[0])
         if len(np.atleast_1d(y[0])) == len(Xt[0]):
-            # y is a time series
-            y_new = []
-            for i in range(self.n_splits):
-                for j in range(Ns):
-                    Njs = int(len(y[j]) / self.n_splits)
-                    y_new.append(y[j][(Njs * i):(Njs * (i + 1))])
-            y_new = np.array(y_new)
+            # y is a time series - split it
+            for i in range(len(Xt)):
+                series = Xt[i]
+                target = y[i]
+                n_samples = len(series)
+                
+                fold_size = n_samples // n_splits
+                remainder = n_samples % n_splits
+                
+                start = 0
+                for fold in range(n_splits):
+                    end = start + fold_size + (1 if fold < remainder else 0)
+                    Xs.append(series[start:end])
+                    ys.append(target[start:end])
+                    start = end
         else:
-            # y is contextual to each series
-            y_new = np.concatenate([y for i in range(self.n_splits)])
-
-        return Xt_new, y_new
+            # y is contextual - don't split, repeat for each fold
+            for i in range(len(Xt)):
+                series = Xt[i]
+                n_samples = len(series)
+                
+                fold_size = n_samples // n_splits
+                remainder = n_samples % n_splits
+                
+                start = 0
+                for fold in range(n_splits):
+                    end = start + fold_size + (1 if fold < remainder else 0)
+                    Xs.append(series[start:end])
+                    ys.append(y[i])  # Repeat contextual target
+                    start = end
+        
+        return Xs, ys
 
     def _make_indices(self, Ns):
         """ makes indices for cross validation """
-        N_new = int(Ns * self.n_splits)
-
-        test = [np.full(N_new, False) for i in range(self.n_splits)]
-        for i in range(self.n_splits):
-            test[i][np.arange(Ns * i, Ns * (i + 1))] = True
-        train = [np.logical_not(test[i]) for i in range(self.n_splits)]
-
-        test = [np.arange(N_new)[test[i]] for i in range(self.n_splits)]
-        train = [np.arange(N_new)[train[i]] for i in range(self.n_splits)]
-
-        cv = list(zip(train, test))
+        n_splits = self.n_splits
+        cv = []
+        
+        for fold in range(n_splits):
+            test_indices = []
+            train_indices = []
+            
+            for series_idx in range(Ns):
+                base = series_idx * n_splits
+                
+                # Test: the fold-th segment of each series
+                test_indices.append(base + fold)
+                
+                # Train: all segments except the fold-th
+                for f in range(n_splits):
+                    if f != fold:
+                        train_indices.append(base + f)
+            
+            cv.append((train_indices, test_indices))
+        
         return cv
 
 
