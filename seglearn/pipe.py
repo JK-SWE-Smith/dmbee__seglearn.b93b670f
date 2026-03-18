@@ -215,24 +215,6 @@ class Pype(Pipeline):
 
         return Xt, yt
 
-    def predict(self, X):
-        """
-        Apply transforms to the data, and predict with the final estimator
-
-        Parameters
-        ----------
-        X : iterable
-            Data to predict on. Must fulfill input requirements of first step
-            of the pipeline.
-
-        Returns
-        -------
-        yp : array-like
-            Predicted transformed target
-        """
-        Xt, _, _ = self._transform(X)
-        return self._final_estimator.predict(Xt)
-
     def transform_predict(self, X, y):
         """
         Apply transforms to the data, and predict with the final estimator.
@@ -414,34 +396,3 @@ class Pype(Pipeline):
         for name, transformer in self.steps[:-1]:  # iterate through all but last
             if isinstance(transformer, Segment):
                 return transformer
-
-
-    def set_params(self, **params):
-        """
-        Set the parameters of this estimator.
-        Valid parameter keys can be listed with ``get_params()``.
-
-        Returns
-        -------
-        self
-        """
-        items = self.steps
-        names, _ = zip(*items)
-
-        keys = list(params.keys())
-
-        for name in keys:
-            if '__' not in name and name in names:
-                # replace an estimator
-                self._replace_estimator('steps', name, params.pop(name))
-
-            if callable(params[name]):
-                # use a callable or function to set parameters
-                params[name] = params[name](params)
-
-            elif params[name] in keys:
-                # set one arg from another
-                params[name] = params[params[name]]
-
-        BaseEstimator.set_params(self, **params)
-        return self
