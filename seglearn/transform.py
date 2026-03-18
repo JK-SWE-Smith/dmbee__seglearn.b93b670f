@@ -873,93 +873,102 @@ class InterpLongToWide(BaseEstimator, XyTransformerMixin):
         return interpolator(t_new)
 
     def transform(self, X, y=None, sample_weight=None):
-        """
-        Transforms the time series data with linear direct value interpolation
-        If y is a time series and passed, it will be transformed as well
-        The time dimension is removed from the data
+            """
+            Transforms the time series data with linear direct value interpolation
+            If y is a time series and passed, it will be transformed as well
+            The time dimension is removed from the data
 
-        Parameters
-        ----------
-        X : array-like, shape [n_series, ...]
-           Time series data and (optionally) contextual data
-        y : array-like shape [n_series], default = None
-            target vector
-        sample_weight : array-like shape [n_series], default = None
-            sample weights
+            Parameters
+            ----------
+            X : array-like, shape [n_series, ...]
+               Time series data and (optionally) contextual data
+            y : array-like shape [n_series], default = None
+                target vector
+            sample_weight : array-like shape [n_series], default = None
+                sample weights
 
-        Returns
-        -------
-        X_new : array-like, shape [n_series, ]
-            transformed time series data
-        y_new : array-like, shape [n_series]
-            expanded target vector
-        sample_weight_new : array-like or None
-            None is returned if target is changed. Otherwise it is returned unchanged.
-        """
-        ts_target = check_ts_data(X, y)
-        xt, xc = get_ts_data_parts(X)
-        yt = y
-        swt = sample_weight
+            Returns
+            -------
+            X_new : array-like, shape [n_series, ]
+                transformed time series data
+            y_new : array-like, shape [n_series]
+                expanded target vector
+            sample_weight_new : array-like or None
+                None is returned if target is changed. Otherwise it is returned unchanged.
+            """
+            ts_target = check_ts_data(X, y)
+            Xt, Xc = get_ts_data_parts(X)
+            yt = y
+            swt = sample_weight
 
-        # number of data channels
-        d = xt[0][0].shape[0] - 2
-        # number of series
-        N = len(xt)
-
-        # retrieve the unique identifiers
-        s = np.unique(xt[0][:, 1])
-
-        x_new = []
-        t_lin = []
-
-        # transform x
-        for i in np.arange(N):
-
-            # splits series into a list for each variable
-            xs = [xt[i][xt[i][:, 1] == s[j]] for j in np.arange(len(s))]
-
-            # find latest/earliest sample time for each identifier's first/last time sample time
-            t_min = np.max([np.min(xs[j][:, 0]) for j in np.arange(len(s))])
-            t_max = np.min([np.max(xs[j][:, 0]) for j in np.arange(len(s))])
-
-            # Generate a regular series of timestamps starting at tStart and tEnd for sample_period
-            t_lin.append(np.arange(t_min, t_max, self.sample_period))
-
-            # Interpolate for the new regular sample times
-            if d == 1:
-                x_new.append(
-                    np.column_stack(
-                        [self._interp(t_lin[i], xs[j][:, 0], xs[j][:, 2], kind=self.kind)
-                         for j in np.arange(len(s))]))
-            elif d > 1:
-                xd = []
-                for j in np.arange(len(s)):
-                    # stack the columns of each variable by dimension d after interpolation to new regular sample times
-                    temp = np.column_stack(
-                        [(self._interp(t_lin[i], xs[j][:, 0], xs[j][:, k], kind=self.kind))
-                         for k in np.arange(2, 2 + d)])
-                    xd.append(temp)
-                # column stack each of the sensors s -- resulting in s*d columns
-                x_new.append(np.column_stack(xd))
-
-        # transform y
-        if yt is not None and ts_target:
-            # y is a time series
-            swt = None
-            if self.categorical_target is True:
-                yt = [self._interp(t_lin[i], xt[i][:, 0], yt[i], kind='nearest') for i in
-                      np.arange(N)]
+            N = len(Xt)  # number of series
+        
+            # Get unique var_types from the first time series
+            var_types = np.unique(Xt[0][:, 1])
+            n_vars = len(var_types)
+        
+            # Number of value columns (total columns - time - var_type)
+            n_val_cols = Xt[0].shape[1] - 2
+        
+            # Process each time series
+            Xt_new = []
+            for i in np.arange(N):
+                # Get time, var_type, and values for this series
+                t = Xt[i][:, 0]
+                s = Xt[i][:, 1]
+            
+                # Create linear time grid for this series
+                t_lin = np.arange(Xt[i][0, 0], Xt[i][-1, 0], self.sample_period)
+            
+                # Interpolate each variable type and each value column
+                wide_row = []
+                for var_type in var_types:
+                    # Get indices for this var_type
+                    mask = (s == var_type)
+                    t_var = t[mask]
+                
+                    for val_col in range(2, Xt[i].shape[1]):
+                        x_var = Xt[i][mask, val_col]
+                        # Interpolate this variable to the linear time grid
+                        interp_vals = self._interp(t_lin, t_var, x_var, self.kind)
+                        wide_row.append(interp_vals)
+            
+                # Stack all variables into a wide format row
+                Xt_new.append(np.column_stack(wide_row))
+        
+            # Add contextual data if present
+            if Xc is not None:
+                Xt_new = TS_Data(Xt_new, Xc)
+        
+            # Handle target y if it's a time series
+            if yt is not None and ts_target:
+                swt = None
+                yt_new = []
+                for i in np.arange(N):
+                    t = Xt[i][:, 0]
+                    s = Xt[i][:, 1]
+                    t_lin = np.arange(Xt[i][0, 0], Xt[i][-1, 0], self.sample_period)
+                
+                    # For target, we have single column values
+                    wide_y_row = []
+                    for var_type in var_types:
+                        mask = (s == var_type)
+                        t_var = t[mask]
+                        y_var = yt[i][mask]
+                    
+                        if self.categorical_target is True:
+                            interp_y = self._interp(t_lin, t_var, y_var, 'nearest')
+                        else:
+                            interp_y = self._interp(t_lin, t_var, y_var, self.kind)
+                        wide_y_row.append(interp_y)
+                
+                    yt_new.append(np.column_stack(wide_y_row))
+                yt = yt_new
             else:
-                yt = [self._interp(t_lin[i], xt[i][:, 0], yt[i], kind=self.kind) for i in
-                      np.arange(N)]
-        else:
-            # y is static - leave y alone
-            pass
+                # y is static - leave y alone
+                pass
 
-        if xc is not None:
-            x_new = TS_Data(x_new, xc)
-
-        return x_new, yt, swt
+            return Xt, yt, swt
 
 
 class FeatureRep(BaseEstimator, TransformerMixin):
