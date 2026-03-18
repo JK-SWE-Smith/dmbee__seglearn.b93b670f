@@ -1298,11 +1298,6 @@ class FeatureRepMix(_BaseComposition, TransformerMixin):
             for label, index in zip(trans.f_labels, indices):
                 self.f_labels.append(name + '_' + label.rsplit('_', 1)[0] + '_' + str(index))
 
-        # contextual features
-        if Xc is not None:
-            Ns = len(np.atleast_1d(Xc[0]))
-            self.f_labels += ['context_' + str(i) for i in range(Ns)]
-
         return self
 
     def _validate(self):
