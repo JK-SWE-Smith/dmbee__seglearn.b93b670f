@@ -13,7 +13,7 @@ from .transform import XyTransformerMixin, Segment
 from .util import segmented_prediction_to_series
 
 
-class Pype(Pipeline):
+class Pype():
     """
     This pipeline extends the sklearn Pipeline to support transformers that change X, y,
     sample_weight, and the number of samples.
