@@ -1197,7 +1197,6 @@ class FeatureRepMix(_BaseComposition, TransformerMixin):
 
     def __init__(self, transformers):
         self.transformers = transformers
-        self.f_labels = None
 
     @property
     def _transformers(self):
@@ -1210,9 +1209,7 @@ class FeatureRepMix(_BaseComposition, TransformerMixin):
 
     @_transformers.setter
     def _transformers(self, value):
-        self.transformers = [
-            (name, trans, col) for ((name, trans), (_, _, col))
-            in zip(value, self.transformers)]
+        self.transformers = value
 
     def get_params(self, deep=True):
         """
@@ -1239,8 +1236,7 @@ class FeatureRepMix(_BaseComposition, TransformerMixin):
         -------
         self
         """
-        self._set_params('_transformers', **kwargs)
-        return self
+        return self._set_params('_transformers', **kwargs)
 
     @staticmethod
     def _select(Xt, cols):
@@ -1248,28 +1244,32 @@ class FeatureRepMix(_BaseComposition, TransformerMixin):
         Select slices of the last dimension from time series data of the form
         num_samples x segment_size x num_features.
         """
-        return np.atleast_3d(Xt)[:, :, cols]
+        # Xt is a list of arrays, each of shape [segment_size, num_features]
+        # cols specifies which features to select
+        indices = FeatureRepMix._retrieve_indices(cols)
+        return [Xt[i][:, indices] for i in range(len(Xt))]
 
     @staticmethod
     def _retrieve_indices(cols):
         """
         Retrieve a list of indices corresponding to the provided column specification.
         """
-        if isinstance(cols, int):
-            return [cols]
-        elif isinstance(cols, slice):
-            start = cols.start if cols.start else 0
+        if isinstance(cols, slice):
+            start = cols.start if cols.start is not None else 0
             stop = cols.stop
-            step = cols.step if cols.step else 1
+            step = cols.step if cols.step is not None else 1
             return list(range(start, stop, step))
-        elif isinstance(cols, list) and cols:
-            if isinstance(cols[0], bool):
-                return np.flatnonzero(np.asarray(cols))
-            elif isinstance(cols[0], int):
-                return cols
+        elif isinstance(cols, (list, np.ndarray)):
+            if len(cols) > 0 and isinstance(cols[0], bool):
+                # boolean mask
+                return [i for i, val in enumerate(cols) if val]
+            else:
+                # list of integers
+                return list(cols)
+        elif isinstance(cols, int):
+            return [cols]
         else:
-            raise TypeError('No valid column specifier. Only a scalar, list or slice of all'
-                            'integers or a boolean mask are allowed.')
+            raise ValueError("cols must be int, slice, list, or boolean mask")
 
     def fit(self, X, y=None):
         """
@@ -1288,43 +1288,44 @@ class FeatureRepMix(_BaseComposition, TransformerMixin):
         self : object
             Returns self.
         """
+        check_ts_data(X, y)
+        self._validate()
+        
         Xt, Xc = get_ts_data_parts(X)
+        
+        # Get the number of features from the first sample
+        n_features = Xt[0].shape[1]
+        
+        # Fit each transformer on the selected columns
         self.f_labels = []
-
-        # calculated features (prefix with the FeatureRep name and correct the index)
         for name, trans, cols in self.transformers:
-            indices = self._retrieve_indices(cols)
-            trans.fit(self._select(Xt, cols))
-            for label, index in zip(trans.f_labels, indices):
-                self.f_labels.append(name + '_' + label.rsplit('_', 1)[0] + '_' + str(index))
-
-        # contextual features
-        if Xc is not None:
-            Ns = len(np.atleast_1d(Xc[0]))
-            self.f_labels += ['context_' + str(i) for i in range(Ns)]
-
+            # Select the specified columns
+            X_sel = self._select(Xt, cols)
+            
+            # Fit the transformer
+            trans.fit(X_sel, y)
+            
+            # Collect feature labels with prefix
+            if hasattr(trans, 'f_labels') and trans.f_labels is not None:
+                for label in trans.f_labels:
+                    self.f_labels.append(name + '__' + label)
+        
         return self
 
     def _validate(self):
         """
         Internal function to validate the transformer before applying all internal transformers.
         """
-        if self.f_labels is None:
-            raise NotFittedError('FeatureRepMix')
-
         if not self.transformers:
-            return
-
-        names, transformers, _ = zip(*self.transformers)
-
-        # validate names
-        self._validate_names(names)
-
-        # validate transformers
-        for trans in transformers:
+            raise ValueError("transformers cannot be empty")
+        
+        for name, trans, cols in self.transformers:
             if not isinstance(trans, FeatureRep):
-                raise TypeError("All transformers must be an instance of FeatureRep."
-                                " '%s' (type %s) doesn't." % (trans, type(trans)))
+                raise TypeError(f"Transformer '{name}' must be an instance of FeatureRep")
+            
+            # Validate columns
+            if cols is None:
+                raise ValueError(f"Transformer '{name}' has no columns specified")
 
     def transform(self, X):
         """
@@ -1342,19 +1343,36 @@ class FeatureRepMix(_BaseComposition, TransformerMixin):
             Feature representation of segmented time series data and contextual data
 
         """
-        self._validate()
-
+        self._check_if_fitted()
         Xt, Xc = get_ts_data_parts(X)
         check_array(Xt, dtype='numeric', ensure_2d=False, allow_nd=True)
 
-        # calculated features
-        fts = np.column_stack([trans.transform(self._select(Xt, cols))
-                               for _, trans, cols in self.transformers])
-        # contextual features
+        # Apply each transformer to its selected columns
+        features = []
+        for name, trans, cols in self.transformers:
+            # Select the specified columns
+            X_sel = self._select(Xt, cols)
+            
+            # Transform
+            fts = trans.transform(X_sel)
+            features.append(fts)
+        
+        # Concatenate all features horizontally
+        if features:
+            X_new = np.hstack(features)
+        else:
+            X_new = np.array([]).reshape(len(Xt), 0)
+        
+        # Add contextual data if present
         if Xc is not None:
-            fts = np.column_stack([fts, Xc])
+            X_new = np.column_stack([X_new, Xc])
+        
+        return X_new
 
-        return fts
+    def _check_if_fitted(self):
+        """Check if the transformer has been fitted."""
+        if not hasattr(self, 'f_labels') or self.f_labels is None:
+            raise NotFittedError("FeatureRepMix")
 
 
 class FunctionTransformer(BaseEstimator, TransformerMixin):
