@@ -536,7 +536,7 @@ def sliding_tensor(mv_time_series, width, step, order='F'):
         segmented multivariate time series data
     """
     D = mv_time_series.shape[1]
-    data = [sliding_window(mv_time_series[:, j], width, step, order) for j in range(D)]
+    data = [sliding_window(mv_time_series[j, :], width, step, order) for j in range(D)]
     return np.stack(data, axis=2)
 
 
