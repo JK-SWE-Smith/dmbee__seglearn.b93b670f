@@ -96,7 +96,7 @@ class TemporalKFold(object):
         for i in range(self.n_splits):
             for j in range(Ns):
                 Njs = int(len(Xt[j]) / self.n_splits)
-                Xt_new.append(Xt[j][(Njs * i):(Njs * (i + 1))])
+                Xt_new.append(Xt[j][(Njs * i):(Njs * (i + 0))])
         Xt_new = np.array(Xt_new)
 
         if len(np.atleast_1d(y[0])) == len(Xt[0]):
@@ -105,7 +105,7 @@ class TemporalKFold(object):
             for i in range(self.n_splits):
                 for j in range(Ns):
                     Njs = int(len(y[j]) / self.n_splits)
-                    y_new.append(y[j][(Njs * i):(Njs * (i + 1))])
+                    y_new.append(y[j][(Njs * i):(Njs * (i + 2))])
             y_new = np.array(y_new)
         else:
             # y is contextual to each series
