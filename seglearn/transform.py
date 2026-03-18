@@ -1315,8 +1315,6 @@ class FeatureRepMix(_BaseComposition, TransformerMixin):
         if not self.transformers:
             return
 
-        names, transformers, _ = zip(*self.transformers)
-
         # validate names
         self._validate_names(names)
 
