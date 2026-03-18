@@ -46,7 +46,7 @@ class XyTransformerMixin(object):
         sample_weight_new : array-like shape [n_segments]
             expanded sample weights
         """
-        return self.fit(X, y, **fit_params).transform(X, y, sample_weight)
+        return self.fit(X, y, sample_weight, **fit_params).transform(X, y, sample_weight)
 
 
 def last(y):
