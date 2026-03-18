@@ -1431,14 +1431,12 @@ class FunctionTransformer(BaseEstimator, TransformerMixin):
             transformed time series data
 
         """
-        if self.func is None:
-            return X
-        else:
-            Xt, Xc = get_ts_data_parts(X)
-            n_samples = len(Xt)
+        Xt, Xc = get_ts_data_parts(X)
+    
+        if self.func is not None:
             Xt = self.func(Xt, **self.func_kwargs)
-            if len(Xt) != n_samples:
-                raise ValueError("FunctionTransformer changes sample number (not supported).")
-            if Xc is not None:
-                Xt = TS_Data(Xt, Xc)
-            return Xt
+    
+        if Xc is not None:
+            Xt = TS_Data(Xt, Xc)
+    
+        return Xt
