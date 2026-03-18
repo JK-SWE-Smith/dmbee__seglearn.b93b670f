@@ -158,11 +158,13 @@ class Segment(BaseEstimator, XyTransformerMixin):
             raise ValueError('order must be either "C" or "F" (was %s' % self.order)
 
     @property
+    @property
     def _step(self):
+        """TODO: Implement this function"""
         if self.step is not None:
             return self.step
         else:
-            return max(1, int(self.width * (1. - self.overlap)))
+            return max(1, int(self.width * (1 - self.overlap)))
 
     def fit(self, X, y=None):
         """
