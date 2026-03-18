@@ -455,10 +455,10 @@ class SegmentXYForecast(Segment):
         N = len(Xt)  # number of time series
 
         if Xt[0].ndim > 1:
-            Xt = np.array([sliding_tensor(Xt[i], self.width + self.forecast, self._step, self.order)
+            Xt = np.array([sliding_window(Xt[i], self.width + self.forecast, self._step, self.order)
                            for i in np.arange(N)], dtype=object)
         else:
-            Xt = np.array([sliding_window(Xt[i], self.width + self.forecast, self._step, self.order)
+            Xt = np.array([sliding_tensor(Xt[i], self.width + self.forecast, self._step, self.order)
                            for i in np.arange(N)], dtype=object)
 
         Nt = [len(Xt[i]) for i in np.arange(len(Xt))]
