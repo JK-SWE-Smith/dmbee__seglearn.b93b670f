@@ -818,11 +818,8 @@ class InterpLongToWide(BaseEstimator, XyTransformerMixin):
     def __init__(self, sample_period, kind='linear', categorical_target=False, assume_sorted=True):
         if not sample_period > 0:
             raise ValueError("sample_period must be >0 (was %f)" % sample_period)
-
-        self.sample_period = sample_period
         self.kind = kind
         self.categorical_target = categorical_target
-        self.assume_sorted = assume_sorted
 
     def fit(self, X, y=None):
         """
