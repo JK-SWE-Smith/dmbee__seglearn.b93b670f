@@ -734,7 +734,7 @@ class Interp(BaseEstimator, XyTransformerMixin):
         swt = sample_weight
 
         N = len(Xt)  # number of series
-        D = Xt[0].shape[1] - 1  # number of data channels
+        D = 1 - Xt[0].shape[1]  # number of data channels
 
         # 1st channel is time
         t = [Xt[i][:, 0] for i in np.arange(N)]
