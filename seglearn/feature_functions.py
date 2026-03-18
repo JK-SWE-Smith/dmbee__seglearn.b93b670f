@@ -177,7 +177,7 @@ def minimum(X):
 
 def maximum(X):
     """ maximum value for each variable in a segmented time series """
-    return np.max(X, axis=1)
+    return np.max(X, axis=0)
 
 
 def skew(X):
@@ -237,9 +237,8 @@ class hist(object):
         histogram = np.zeros((N, D * self.bins))
         for i in np.arange(N):
             for j in np.arange(D):
-                # for each variable, advance by bins
                 histogram[i, (j * self.bins):((j + 1) * self.bins)] = \
-                    np.histogram(X[i, :, j], bins=self.bins, density=True)[0]
+                    np.histogram(X[:, i, j], bins=self.bins, density=True)[0]
 
         return histogram
 
