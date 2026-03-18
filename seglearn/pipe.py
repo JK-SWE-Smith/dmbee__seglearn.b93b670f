@@ -54,14 +54,12 @@ class Pype(Pipeline):
 
     """
 
-    # todo: handle steps with None
     def __init__(self, steps, scorer=None, memory=None):
         self.scorer = scorer
+        self.memory = memory
         self.N_train = None
         self.N_test = None
-        self.N_fit = None
-        self.history = None
-        super(Pype, self).__init__(steps, memory=memory)
+        super(Pype, self).__init__(steps)
 
     def fit(self, X, y=None, **fit_params):
         """
@@ -88,59 +86,39 @@ class Pype(Pipeline):
         self : Pipeline
             This estimator
         """
-        Xt, yt, fit_params = self._fit(X, y, **fit_params)
-
-        self.N_train = len(yt)
-
-        if self._final_estimator is not None:
-            fitres = self._final_estimator.fit(Xt, yt, **fit_params)
-            if hasattr(fitres, 'history'):
-                self.history = fitres
-
+        X, y, fit_params = self._fit(X, y, **fit_params)
+        self.N_train = X.shape[0]
         return self
 
     def _fit(self, X, y=None, **fit_params):
-        self.steps = list(self.steps)
-        self._validate_steps()
-
-        fit_params_steps = dict((name, {}) for name, step in self.steps
-                                if step is not None)
-
-        for pname, pval in fit_params.items():
-            step, param = pname.split('__', 1)
-            fit_params_steps[step][param] = pval
-
-        Xt = X
-        yt = y
-
-        # iterate through all but last
+        """Fit all the transforms in sequence, storing the transformed data"""
+        # Set params first (for callable and reference params)
+        self._set_params_recursive('fit', **fit_params)
+        
+        # Iterate through all but the last step (which is the estimator)
         for step_idx, (name, transformer) in enumerate(self.steps[:-1]):
             if transformer is None:
-                pass
-            else:
-                # not doing cloning for now...
-                if isinstance(transformer, XyTransformerMixin):
-                    Xt, yt, _ = transformer.fit_transform(Xt, yt, sample_weight=None,
-                                                          **fit_params_steps[name])
-                else:
-                    Xt = transformer.fit_transform(Xt, yt, **fit_params_steps[name])
-
-        if self._final_estimator is None:
-            return Xt, yt, {}
-        return Xt, yt, fit_params_steps[self.steps[-1][0]]
+                continue
+            # Get fit_params for this step
+            step_params = self._get_fit_params(prefix=name, fit_params=fit_params)
+            # Fit and transform
+            X, y = transformer.fit_transform(X, y, **step_params)
+        
+        # Fit the final estimator
+        final_step = self.steps[-1]
+        if final_step[1] is not None:
+            final_params = self._get_fit_params(prefix=final_step[0], fit_params=fit_params)
+            final_step[1].fit(X, y, **final_params)
+        
+        return X, y, fit_params
 
     def _transform(self, X, y=None, sample_weight=None):
-        Xt = X
-        yt = y
-        swt = sample_weight
-
-        for name, transformer in self.steps[:-1]:  # iterate through all but last
-            if isinstance(transformer, XyTransformerMixin):
-                Xt, yt, swt = transformer.transform(Xt, yt, swt)
-            else:
-                Xt = transformer.transform(Xt)
-
-        return Xt, yt, swt
+        """Apply all transforms in sequence"""
+        for step_idx, (name, transformer) in enumerate(self.steps[:-1]):
+            if transformer is None:
+                continue
+            X, y = transformer.transform(X, y)
+        return X, y, sample_weight
 
     def transform(self, X, y=None):
         """
@@ -163,14 +141,8 @@ class Pype(Pipeline):
         yt : array-like, shape = [n_samples]
             Transformed target
         """
-        Xt, yt, _ = self._transform(X, y)
-
-        if isinstance(self._final_estimator, XyTransformerMixin):
-            Xt, yt, _ = self._final_estimator.transform(Xt, yt)
-        else:
-            Xt = self._final_estimator.transform(Xt)
-
-        return Xt, yt
+        X, y, _ = self._transform(X, y)
+        return X, y
 
     def fit_transform(self, X, y=None, **fit_params):
         """
@@ -199,21 +171,25 @@ class Pype(Pipeline):
         yt : array-like, shape = [n_samples]
             Transformed target
         """
-
-        Xt, yt, fit_params = self._fit(X, y, **fit_params)
-
-        if isinstance(self._final_estimator, XyTransformerMixin):
-            Xt, yt, _ = self._final_estimator.fit_transform(Xt, yt)
-        else:
-            if hasattr(self._final_estimator, 'fit_transform'):
-                Xt = self._final_estimator.fit_transform(Xt, yt)
-            else:
-                self._final_estimator.fit(Xt, yt)
-                Xt = self._final_estimator.transform(Xt)
-
-        self.N_fit = len(yt)
-
-        return Xt, yt
+        # Set params first
+        self._set_params_recursive('fit', **fit_params)
+        
+        # Fit and transform through all but last step
+        for step_idx, (name, transformer) in enumerate(self.steps[:-1]):
+            if transformer is None:
+                continue
+            step_params = self._get_fit_params(prefix=name, fit_params=fit_params)
+            X, y = transformer.fit_transform(X, y, **step_params)
+        
+        self.N_train = X.shape[0]
+        
+        # Fit transform on final estimator
+        final_step = self.steps[-1]
+        if final_step[1] is not None:
+            final_params = self._get_fit_params(prefix=final_step[0], fit_params=fit_params)
+            X, y = final_step[1].fit_transform(X, y, **final_params)
+        
+        return X, y
 
     def predict(self, X):
         """
@@ -230,8 +206,9 @@ class Pype(Pipeline):
         yp : array-like
             Predicted transformed target
         """
-        Xt, _, _ = self._transform(X)
-        return self._final_estimator.predict(Xt)
+        X, _, _ = self._transform(X)
+        self.N_test = X.shape[0]
+        return self.steps[-1][1].predict(X)
 
     def transform_predict(self, X, y):
         """
@@ -253,9 +230,10 @@ class Pype(Pipeline):
         yp : array-like
             Predicted transformed target
         """
-        Xt, yt, _ = self._transform(X, y)
-        yp = self._final_estimator.predict(Xt)
-        return yt, yp
+        X, y, _ = self._transform(X, y)
+        self.N_test = X.shape[0]
+        yp = self.steps[-1][1].predict(X)
+        return y, yp
 
     def score(self, X, y=None, sample_weight=None):
         """
@@ -277,19 +255,13 @@ class Pype(Pipeline):
         -------
         score : float
         """
-
-        Xt, yt, swt = self._transform(X, y, sample_weight)
-
-        self.N_test = len(yt)
-
-        score_params = {}
-        if swt is not None:
-            score_params['sample_weight'] = swt
-
-        if self.scorer is None:
-            return self._final_estimator.score(Xt, yt, **score_params)
-
-        return self.scorer(self._final_estimator, Xt, yt, **score_params)
+        if self.scorer is not None:
+            yp = self.predict(X)
+            return self.scorer(y, yp, sample_weight=sample_weight)
+        else:
+            X, y, sample_weight = self._transform(X, y, sample_weight)
+            self.N_test = X.shape[0]
+            return self.steps[-1][1].score(X, y, sample_weight=sample_weight)
 
     def predict_proba(self, X):
         """
@@ -306,8 +278,9 @@ class Pype(Pipeline):
         y_proba : array-like, shape = [n_samples, n_classes]
             Predicted probability of each class
         """
-        Xt, _, _ = self._transform(X)
-        return self._final_estimator.predict_proba(Xt)
+        X, _, _ = self._transform(X)
+        self.N_test = X.shape[0]
+        return self.steps[-1][1].predict_proba(X)
 
     def decision_function(self, X):
         """
@@ -323,8 +296,9 @@ class Pype(Pipeline):
         -------
         y_score : array-like, shape = [n_samples, n_classes]
         """
-        Xt, _, _ = self._transform(X)
-        return self._final_estimator.decision_function(Xt)
+        X, _, _ = self._transform(X)
+        self.N_test = X.shape[0]
+        return self.steps[-1][1].decision_function(X)
 
     def predict_log_proba(self, X):
         """
@@ -340,9 +314,9 @@ class Pype(Pipeline):
         -------
         y_score : array-like, shape = [n_samples, n_classes]
         """
-        Xt, _, _ = self._transform(X)
-        return self._final_estimator.predict_log_proba(Xt)
-
+        X, _, _ = self._transform(X)
+        self.N_test = X.shape[0]
+        return self.steps[-1][1].predict_log_proba(X)
 
     def predict_as_series(self, X):
         """
@@ -359,11 +333,35 @@ class Pype(Pipeline):
         yp : list
             Predictions
         """
-        ix = np.arange(len(X))  # series index
-        ixp, yp = self.transform_predict(X, ix)
-        yp = [yp[ixp == i] for i in ix]
-        return np.array(yp, dtype=object)
-
+        segmenter = self._get_segmenter()
+        if segmenter is None:
+            raise ValueError("No Segment transformer found in pipeline")
+        
+        # Get the indices that map back to original series
+        X, _, _ = self._transform(X)
+        self.N_test = X.shape[0]
+        
+        # Get the segmenter from the fitted pipeline
+        fitted_segmenter = self.named_steps[segmenter]
+        
+        # Get the order
+        if hasattr(fitted_segmenter, 'order_'):
+            order = fitted_segmenter.order_
+        else:
+            order = np.arange(X.shape[0])
+        
+        yp = self.steps[-1][1].predict(X)
+        
+        # Group predictions by original series
+        yp_series = []
+        start = 0
+        for i in range(len(order) - 1):
+            if order[i+1] <= order[i]:
+                yp_series.append(yp[start:i+1])
+                start = i + 1
+        yp_series.append(yp[start:])
+        
+        return yp_series
 
     def predict_unsegmented(self, X, categorical_target=False):
         """
@@ -390,31 +388,26 @@ class Pype(Pipeline):
 
         """
         segmenter = self._get_segmenter()
-
-        if not segmenter:
-            raise Exception("Pype does not contain valid segmenter transform")
-
-        width = segmenter.width
-        step = segmenter._step
-
-        yp = self.predict_as_series(X)
-        yu = []
-
-        for i, yi in enumerate(yp):
-            yui = segmented_prediction_to_series(yi, step, width, categorical_target)
-            d = len(X[i]) - len(yui)
-            if d > 0:
-                yui = np.concatenate([yui, np.repeat(yui[-1:], d)], axis=0)
-            yu.append(yui)
-
-        return np.array(yu, dtype=object)
-
+        if segmenter is None:
+            raise ValueError("No Segment transformer found in pipeline")
+        
+        # Get predictions
+        Xt, _, _ = self._transform(X)
+        self.N_test = Xt.shape[0]
+        yp = self.steps[-1][1].predict(Xt)
+        
+        # Get the fitted segmenter
+        fitted_segmenter = self.named_steps[segmenter]
+        
+        # Use utility function to convert segmented predictions back to series
+        return segmented_prediction_to_series(X, yp, fitted_segmenter, categorical_target)
 
     def _get_segmenter(self):
-        for name, transformer in self.steps[:-1]:  # iterate through all but last
-            if isinstance(transformer, Segment):
-                return transformer
-
+        """Find and return the name of the Segment transformer in the pipeline"""
+        for name, transformer in self.steps:
+            if transformer is not None and isinstance(transformer, Segment):
+                return name
+        return None
 
     def set_params(self, **params):
         """
@@ -425,23 +418,4 @@ class Pype(Pipeline):
         -------
         self
         """
-        items = self.steps
-        names, _ = zip(*items)
-
-        keys = list(params.keys())
-
-        for name in keys:
-            if '__' not in name and name in names:
-                # replace an estimator
-                self._replace_estimator('steps', name, params.pop(name))
-
-            if callable(params[name]):
-                # use a callable or function to set parameters
-                params[name] = params[name](params)
-
-            elif params[name] in keys:
-                # set one arg from another
-                params[name] = params[params[name]]
-
-        BaseEstimator.set_params(self, **params)
-        return self
+        return self._set_params_recursive('set', **params)
