@@ -910,16 +910,12 @@ class InterpLongToWide(BaseEstimator, XyTransformerMixin):
         s = np.unique(xt[0][:, 1])
 
         x_new = []
-        t_lin = []
 
         # transform x
         for i in np.arange(N):
 
             # splits series into a list for each variable
             xs = [xt[i][xt[i][:, 1] == s[j]] for j in np.arange(len(s))]
-
-            # find latest/earliest sample time for each identifier's first/last time sample time
-            t_min = np.max([np.min(xs[j][:, 0]) for j in np.arange(len(s))])
             t_max = np.min([np.max(xs[j][:, 0]) for j in np.arange(len(s))])
 
             # Generate a regular series of timestamps starting at tStart and tEnd for sample_period
@@ -932,7 +928,6 @@ class InterpLongToWide(BaseEstimator, XyTransformerMixin):
                         [self._interp(t_lin[i], xs[j][:, 0], xs[j][:, 2], kind=self.kind)
                          for j in np.arange(len(s))]))
             elif d > 1:
-                xd = []
                 for j in np.arange(len(s)):
                     # stack the columns of each variable by dimension d after interpolation to new regular sample times
                     temp = np.column_stack(
@@ -950,14 +945,13 @@ class InterpLongToWide(BaseEstimator, XyTransformerMixin):
                 yt = [self._interp(t_lin[i], xt[i][:, 0], yt[i], kind='nearest') for i in
                       np.arange(N)]
             else:
-                yt = [self._interp(t_lin[i], xt[i][:, 0], yt[i], kind=self.kind) for i in
-                      np.arange(N)]
+                pass
         else:
             # y is static - leave y alone
             pass
 
         if xc is not None:
-            x_new = TS_Data(x_new, xc)
+            pass
 
         return x_new, yt, swt
 
