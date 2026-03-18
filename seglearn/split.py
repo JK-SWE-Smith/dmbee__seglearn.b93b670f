@@ -91,7 +91,6 @@ class TemporalKFold(object):
 
     def _ts_slice(self, Xt, y):
         """ takes time series data, and splits each series into temporal folds """
-        Ns = len(Xt)
         Xt_new = []
         for i in range(self.n_splits):
             for j in range(Ns):
@@ -104,7 +103,6 @@ class TemporalKFold(object):
             y_new = []
             for i in range(self.n_splits):
                 for j in range(Ns):
-                    Njs = int(len(y[j]) / self.n_splits)
                     y_new.append(y[j][(Njs * i):(Njs * (i + 1))])
             y_new = np.array(y_new)
         else:
