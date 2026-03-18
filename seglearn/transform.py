@@ -215,17 +215,10 @@ class Segment(BaseEstimator, XyTransformerMixin):
         Xt, Nt = self._segmentX(X)
         yt = y
 
-        if yt is not None:
-            yt = self._segmentY(y, Nt, ts_target)
-
         swt = sample_weight
 
         if swt is not None:
             swt = expand_variables_to_segments(swt, Nt).ravel()
-
-        if self.shuffle is True:
-            check_random_state(self.random_state)
-            return shuffle_data(Xt, yt, swt)
 
         return Xt, yt, swt
 
