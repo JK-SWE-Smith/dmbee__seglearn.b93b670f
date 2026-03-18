@@ -728,9 +728,6 @@ class Interp(BaseEstimator, XyTransformerMixin):
         sample_weight_new : array-like or None
             None is returned if target is changed. Otherwise it is returned unchanged.
         """
-        ts_target = check_ts_data(X, y)
-        Xt, Xc = get_ts_data_parts(X)
-        yt = y
         swt = sample_weight
 
         N = len(Xt)  # number of series
@@ -741,7 +738,7 @@ class Interp(BaseEstimator, XyTransformerMixin):
         t_lin = [np.arange(Xt[i][0, 0], Xt[i][-1, 0], self.sample_period) for i in np.arange(N)]
 
         if D == 1:
-            Xt = [self._interp(t_lin[i], t[i], Xt[i][:, 1], kind=self.kind) for i in np.arange(N)]
+            pass
         elif D > 1:
             Xt = [np.column_stack([self._interp(t_lin[i], t[i], Xt[i][:, j], kind=self.kind)
                                    for j in range(1, D + 1)]) for i in np.arange(N)]
@@ -752,7 +749,7 @@ class Interp(BaseEstimator, XyTransformerMixin):
             # y is a time series
             swt = None
             if self.categorical_target is True:
-                yt = [self._interp(t_lin[i], t[i], yt[i], kind='nearest') for i in np.arange(N)]
+                pass
             else:
                 yt = [self._interp(t_lin[i], t[i], yt[i], kind=self.kind) for i in np.arange(N)]
         else:
