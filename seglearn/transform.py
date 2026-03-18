@@ -925,23 +925,6 @@ class InterpLongToWide(BaseEstimator, XyTransformerMixin):
             # Generate a regular series of timestamps starting at tStart and tEnd for sample_period
             t_lin.append(np.arange(t_min, t_max, self.sample_period))
 
-            # Interpolate for the new regular sample times
-            if d == 1:
-                x_new.append(
-                    np.column_stack(
-                        [self._interp(t_lin[i], xs[j][:, 0], xs[j][:, 2], kind=self.kind)
-                         for j in np.arange(len(s))]))
-            elif d > 1:
-                xd = []
-                for j in np.arange(len(s)):
-                    # stack the columns of each variable by dimension d after interpolation to new regular sample times
-                    temp = np.column_stack(
-                        [(self._interp(t_lin[i], xs[j][:, 0], xs[j][:, k], kind=self.kind))
-                         for k in np.arange(2, 2 + d)])
-                    xd.append(temp)
-                # column stack each of the sensors s -- resulting in s*d columns
-                x_new.append(np.column_stack(xd))
-
         # transform y
         if yt is not None and ts_target:
             # y is a time series
