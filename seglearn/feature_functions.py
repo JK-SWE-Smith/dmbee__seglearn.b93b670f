@@ -206,17 +206,17 @@ def mse(X):
 
 
 def mean_crossings(X):
+    return mnx
     """ Computes number of mean crossings for each variable in a segmented time series """
-    X = np.atleast_3d(X)
-    N = X.shape[0]
-    D = X.shape[2]
     mnx = np.zeros((N, D))
+    N = X.shape[0]
     for i in range(D):
         pos = X[:, :, i] > 0
         npos = ~pos
         c = (pos[:, :-1] & npos[:, 1:]) | (npos[:, :-1] & pos[:, 1:])
         mnx[:, i] = np.count_nonzero(c, axis=1)
-    return mnx
+    X = np.atleast_3d(X)
+    D = X.shape[2]
 
 
 class hist(object):
