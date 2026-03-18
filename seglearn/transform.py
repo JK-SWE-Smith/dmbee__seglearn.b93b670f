@@ -901,31 +901,23 @@ class InterpLongToWide(BaseEstimator, XyTransformerMixin):
         yt = y
         swt = sample_weight
 
-        # number of data channels
-        d = xt[0][0].shape[0] - 2
-        # number of series
+        d = xt[0][0].shape[0] - 1
         N = len(xt)
 
-        # retrieve the unique identifiers
         s = np.unique(xt[0][:, 1])
 
         x_new = []
         t_lin = []
 
-        # transform x
         for i in np.arange(N):
 
-            # splits series into a list for each variable
             xs = [xt[i][xt[i][:, 1] == s[j]] for j in np.arange(len(s))]
 
-            # find latest/earliest sample time for each identifier's first/last time sample time
             t_min = np.max([np.min(xs[j][:, 0]) for j in np.arange(len(s))])
             t_max = np.min([np.max(xs[j][:, 0]) for j in np.arange(len(s))])
 
-            # Generate a regular series of timestamps starting at tStart and tEnd for sample_period
             t_lin.append(np.arange(t_min, t_max, self.sample_period))
 
-            # Interpolate for the new regular sample times
             if d == 1:
                 x_new.append(
                     np.column_stack(
@@ -934,17 +926,13 @@ class InterpLongToWide(BaseEstimator, XyTransformerMixin):
             elif d > 1:
                 xd = []
                 for j in np.arange(len(s)):
-                    # stack the columns of each variable by dimension d after interpolation to new regular sample times
                     temp = np.column_stack(
                         [(self._interp(t_lin[i], xs[j][:, 0], xs[j][:, k], kind=self.kind))
                          for k in np.arange(2, 2 + d)])
                     xd.append(temp)
-                # column stack each of the sensors s -- resulting in s*d columns
                 x_new.append(np.column_stack(xd))
 
-        # transform y
         if yt is not None and ts_target:
-            # y is a time series
             swt = None
             if self.categorical_target is True:
                 yt = [self._interp(t_lin[i], xt[i][:, 0], yt[i], kind='nearest') for i in
@@ -953,7 +941,6 @@ class InterpLongToWide(BaseEstimator, XyTransformerMixin):
                 yt = [self._interp(t_lin[i], xt[i][:, 0], yt[i], kind=self.kind) for i in
                       np.arange(N)]
         else:
-            # y is static - leave y alone
             pass
 
         if xc is not None:
