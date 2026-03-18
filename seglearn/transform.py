@@ -1016,16 +1016,7 @@ class FeatureRep(BaseEstimator, TransformerMixin):
     """
 
     def __init__(self, features='default', verbose=False):
-        if features == 'default':
-            self.features = base_features()
-        else:
-            if not isinstance(features, dict):
-                raise TypeError("features must either 'default' or an instance of type dict")
-            self.features = features
-
-        if type(verbose) != bool:
-            raise TypeError("verbose parameter must be type boolean")
-
+        self.features = features
         self.verbose = verbose
         self.f_labels = None
 
@@ -1046,11 +1037,23 @@ class FeatureRep(BaseEstimator, TransformerMixin):
         self : object
             Returns self.
         """
-        check_ts_data(X, y)
-        self._reset()
-        if self.verbose:
-            print("X Shape: ", X.shape)
-        self.f_labels = self._generate_feature_labels(X)
+        # Get time series data parts
+        Xt, Xc = get_ts_data_parts(X)
+        
+        # Check the array is valid
+        check_array(Xt, dtype='numeric', ensure_2d=False, allow_nd=True)
+        
+        # Load default features if not specified
+        if self.features == 'default':
+            from .feature_functions import base_features
+            self.features = base_features()
+        
+        # Check features and get sizes
+        ftr_sizes = self._check_features(self.features, Xt[0:1])
+        
+        # Generate feature labels
+        self.f_labels = self._generate_feature_labels(ftr_sizes)
+        
         return self
 
     def transform(self, X):
@@ -1070,13 +1073,28 @@ class FeatureRep(BaseEstimator, TransformerMixin):
 
         """
         self._check_if_fitted()
+        
+        # Get time series data parts
         Xt, Xc = get_ts_data_parts(X)
+        
+        # Check the array is valid
         check_array(Xt, dtype='numeric', ensure_2d=False, allow_nd=True)
-
-        fts = np.column_stack([self.features[f](Xt) for f in self.features])
+        
+        # Calculate features for each function
+        fts = []
+        for f_name, f_func in self.features.items():
+            if self.verbose:
+                print("Calculating feature: " + f_name)
+            fts.append(f_func(Xt))
+        
+        # Concatenate all features
+        Xt = np.column_stack(fts)
+        
+        # Add contextual data if present
         if Xc is not None:
-            fts = np.column_stack([fts, Xc])
-        return fts
+            Xt = np.column_stack([Xt, Xc])
+        
+        return Xt
 
     def _reset(self):
         """ Resets internal data-dependent state of the transformer. __init__ parameters not
@@ -1084,8 +1102,9 @@ class FeatureRep(BaseEstimator, TransformerMixin):
         self.f_labels = None
 
     def _check_if_fitted(self):
+        """TODO: Implement this function"""
         if self.f_labels is None:
-            raise NotFittedError("FeatureRep")
+            raise NotFittedError('FeatureRep')
 
     def _check_features(self, features, Xti):
         """
@@ -1103,41 +1122,38 @@ class FeatureRep(BaseEstimator, TransformerMixin):
             ftr_sizes : dict
                 number of features output by each feature function
         """
-        N = Xti.shape[0]
-        N_fts = len(features)
-        fshapes = np.zeros((N_fts, 2), dtype=int)
-        keys = [key for key in features]
-        for i in np.arange(N_fts):
-            fshapes[i] = np.row_stack(features[keys[i]](Xti)).shape
-
-        # make sure each feature returns an array shape [N, ]
-        if not np.all(fshapes[:, 0] == N):
-            raise ValueError("feature function returned array with invalid length, ",
-                             np.array(features.keys())[fshapes[:, 0] != N])
-
-        return {keys[i]: fshapes[i, 1] for i in range(N_fts)}
+        ftr_sizes = {}
+        
+        for f_name, f_func in features.items():
+            # Test the feature function on a small sample
+            f_out = f_func(Xti)
+            
+            # Check that output is valid
+            if f_out is None:
+                raise ValueError("Feature function " + f_name + " returned None")
+            
+            # Get the number of features (features along axis 1)
+            ftr_sizes[f_name] = f_out.shape[1] if f_out.ndim > 1 else 1
+            
+            if ftr_sizes[f_name] < 1:
+                raise ValueError("Feature function " + f_name + " must return at least 1 feature")
+        
+        return ftr_sizes
 
     def _generate_feature_labels(self, X):
         """
         Generates string feature labels
         """
-        Xt, Xc = get_ts_data_parts(X)
-
-        ftr_sizes = self._check_features(self.features, Xt[0:3])
-        f_labels = []
-
-        # calculated features
-        for key in ftr_sizes:
-            for i in range(ftr_sizes[key]):
-                f_labels += [key + '_' + str(i)]
-
-        # contextual features
-        if Xc is not None:
-            Ns = len(np.atleast_1d(Xc[0]))
-            s_labels = ["context_" + str(i) for i in range(Ns)]
-            f_labels += s_labels
-
-        return f_labels
+        labels = []
+        
+        for f_name, f_size in X.items():
+            for i in range(f_size):
+                if f_size == 1:
+                    labels.append(f_name)
+                else:
+                    labels.append(f_name + "_" + str(i))
+        
+        return labels
 
 
 class FeatureRepMix(_BaseComposition, TransformerMixin):
