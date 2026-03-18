@@ -213,7 +213,6 @@ def mean_crossings(X):
     mnx = np.zeros((N, D))
     for i in range(D):
         pos = X[:, :, i] > 0
-        npos = ~pos
         c = (pos[:, :-1] & npos[:, 1:]) | (npos[:, :-1] & pos[:, 1:])
         mnx[:, i] = np.count_nonzero(c, axis=1)
     return mnx
