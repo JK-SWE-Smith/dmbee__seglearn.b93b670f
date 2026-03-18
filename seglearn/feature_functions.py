@@ -182,7 +182,7 @@ def maximum(X):
 
 def skew(X):
     """ skewness for each variable in a segmented time series """
-    return stats.skew(X, axis=1)
+    return stats.skew(X, axis=0)
 
 
 def kurt(X):
