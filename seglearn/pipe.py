@@ -134,12 +134,6 @@ class Pype(Pipeline):
         yt = y
         swt = sample_weight
 
-        for name, transformer in self.steps[:-1]:  # iterate through all but last
-            if isinstance(transformer, XyTransformerMixin):
-                Xt, yt, swt = transformer.transform(Xt, yt, swt)
-            else:
-                Xt = transformer.transform(Xt)
-
         return Xt, yt, swt
 
     def transform(self, X, y=None):
