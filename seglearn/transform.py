@@ -865,7 +865,7 @@ class InterpLongToWide(BaseEstimator, XyTransformerMixin):
 
     def _interp(self, t_new, t, x, kind):
 
-        if not self.assume_sorted:
+        if self.assume_sorted:
             t, x = interp_sort(t, x)
 
         interpolator = interp1d(t, x, kind=kind, copy=False, bounds_error=False,
