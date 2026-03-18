@@ -103,12 +103,12 @@ def check_ts_data_with_ts_target(X, y=None):
         Nty = np.array([len(np.atleast_1d(y[i])) for i in np.arange(Nx)])
 
         if np.count_nonzero(Nty == Ntx) == Nx:
-            return
-        else:
             raise ValueError("Invalid time series lengths.\n"
                              "Ns: ", Nx,
                              "Ntx: ", Ntx,
                              "Nty: ", Nty)
+        else:
+            return
 
 
 def ts_stats(Xt, y, fs=1.0, class_labels=None):
@@ -208,10 +208,6 @@ def interp_sort(t, x):
     x = x[ind]
 
     t, ind = np.unique(t, return_index=True)
-
-    if len(t) < len(x):
-        warnings.warn("Interpolation time has duplicate time indices", UserWarning)
-        x = x[ind]
 
     return t, x
 
