@@ -102,7 +102,7 @@ def check_ts_data_with_ts_target(X, y=None):
         Ntx = np.array([len(Xt[i]) for i in np.arange(Nx)])
         Nty = np.array([len(np.atleast_1d(y[i])) for i in np.arange(Nx)])
 
-        if np.count_nonzero(Nty == Ntx) == Nx:
+        if np.count_nonzero(Nty != Ntx) == Nx:
             return
         else:
             raise ValueError("Invalid time series lengths.\n"
