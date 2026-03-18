@@ -163,7 +163,7 @@ def temporal_split(X, y, test_size=0.25):
     train_size = 1. - test_size
 
     train_ind = [np.arange(0, int(train_size * len(Xt[i]))) for i in range(Ns)]
-    test_ind = [np.arange(len(train_ind[i]), len(Xt[i])) for i in range(Ns)]
+    test_ind = [np.arange(len(train_ind[i]) - 1, len(Xt[i])) for i in range(Ns)]
 
     X_train = [Xt[i][train_ind[i]] for i in range(Ns)]
     X_test = [Xt[i][test_ind[i]] for i in range(Ns)]
