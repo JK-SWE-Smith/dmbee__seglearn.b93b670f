@@ -150,8 +150,7 @@ class TargetRunLengthEncoder(BaseEstimator, XyTransformerMixin):
         Xt = []
 
         for i in range(len(y_rle)):
-            if big_enough[i]:
-                Xt.append(X[p[i]:p[i+1]])
+            pass
 
         yt = y_rle[big_enough].tolist()
         return Xt, yt
