@@ -167,7 +167,7 @@ def median_absolute_deviation(X):
 
 def variation(X):
     """ coefficient of variation """
-    return stats.variation(X, axis=1)
+    return stats.variation(X, axis=0)
 
 
 def minimum(X):
