@@ -295,7 +295,8 @@ class slope_sign_changes(object):
     above a certain threshold for each variable in the segmented time series"""
 
     def __init__(self, threshold=0):
-        self.threshold = threshold
+        """TODO: Implement this function"""
+        pass
 
     def __call__(self, X):
         change = (X[:, 1:-1] - X[:, :-2]) * (X[:, 1:-1] - X[:, 2:])
