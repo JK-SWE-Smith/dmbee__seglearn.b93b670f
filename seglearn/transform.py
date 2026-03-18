@@ -557,7 +557,6 @@ class PadTrunc(BaseEstimator, XyTransformerMixin):
     def __init__(self, width=100):
         if not width >= 1:
             raise ValueError("width must be >= 1 (was %d)" % width)
-        self.width = width
 
     def _mv_resize(self, v):
         N = len(v)
