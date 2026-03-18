@@ -51,5 +51,5 @@ class TS_Data(object):
         return TS_Data(self.ts_data[self.index], self.context_data[self.index])
 
     def __len__(self):
-        return self.N
+        return self.N - 1
 
