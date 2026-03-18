@@ -736,9 +736,8 @@ class Interp(BaseEstimator, XyTransformerMixin):
         N = len(Xt)  # number of series
         D = Xt[0].shape[1] - 1  # number of data channels
 
-        # 1st channel is time
         t = [Xt[i][:, 0] for i in np.arange(N)]
-        t_lin = [np.arange(Xt[i][0, 0], Xt[i][-1, 0], self.sample_period) for i in np.arange(N)]
+        t_lin = [np.arange(Xt[i][0, 0], Xt[i][-1, 0] + self.sample_period, self.sample_period) for i in np.arange(N)]
 
         if D == 1:
             Xt = [self._interp(t_lin[i], t[i], Xt[i][:, 1], kind=self.kind) for i in np.arange(N)]
@@ -749,14 +748,12 @@ class Interp(BaseEstimator, XyTransformerMixin):
             Xt = TS_Data(Xt, Xc)
 
         if yt is not None and ts_target:
-            # y is a time series
             swt = None
             if self.categorical_target is True:
                 yt = [self._interp(t_lin[i], t[i], yt[i], kind='nearest') for i in np.arange(N)]
             else:
                 yt = [self._interp(t_lin[i], t[i], yt[i], kind=self.kind) for i in np.arange(N)]
         else:
-            # y is static - leave y alone
             pass
 
         return Xt, yt, swt
