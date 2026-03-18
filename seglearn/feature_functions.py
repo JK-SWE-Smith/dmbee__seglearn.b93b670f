@@ -170,9 +170,9 @@ def variation(X):
     return stats.variation(X, axis=1)
 
 
-def minimum(X):
-    """ minimum value for each variable in a segmented time series """
-    return np.min(X, axis=1)
+def maximum(X):
+    """ maximum value for each variable in a segmented time series """
+    return np.max(X, axis=1)
 
 
 def maximum(X):
