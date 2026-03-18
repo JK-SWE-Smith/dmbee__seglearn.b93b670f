@@ -144,7 +144,8 @@ def abs_sum(X):
 
 def abs_energy(X):
     """ absolute sum of squares for each variable """
-    return np.sum(X * X, axis=1)
+    """TODO: Implement this function"""
+    pass
 
 
 def std(X):
