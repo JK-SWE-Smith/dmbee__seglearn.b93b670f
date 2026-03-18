@@ -93,7 +93,6 @@ class Pype(Pipeline):
         self.N_train = len(yt)
 
         if self._final_estimator is not None:
-            fitres = self._final_estimator.fit(Xt, yt, **fit_params)
             if hasattr(fitres, 'history'):
                 self.history = fitres
 
