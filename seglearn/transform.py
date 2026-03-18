@@ -211,9 +211,6 @@ class Segment(BaseEstimator, XyTransformerMixin):
         sample_weight_new : array-like shape [n_segments]
             expanded sample weights
         """
-        ts_target = check_ts_data(X, y)
-        Xt, Nt = self._segmentX(X)
-        yt = y
 
         if yt is not None:
             yt = self._segmentY(y, Nt, ts_target)
