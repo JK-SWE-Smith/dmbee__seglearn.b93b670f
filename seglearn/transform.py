@@ -1343,8 +1343,6 @@ class FeatureRepMix(_BaseComposition, TransformerMixin):
 
         """
         self._validate()
-
-        Xt, Xc = get_ts_data_parts(X)
         check_array(Xt, dtype='numeric', ensure_2d=False, allow_nd=True)
 
         # calculated features
