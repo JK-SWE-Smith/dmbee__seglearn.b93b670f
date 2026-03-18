@@ -487,8 +487,11 @@ class SegmentXYForecast(Segment):
 
 def expand_variables_to_segments(v, Nt):
     """ expands contextual variables v, by repeating each instance as specified in Nt """
-    N_v = len(np.atleast_1d(v[0]))
-    return np.concatenate([np.full((Nt[i], N_v), v[i]) for i in np.arange(len(v))], axis=0)
+    v = np.asarray(v)
+    if v.ndim == 1:
+        return np.repeat(v, Nt)
+    else:
+        return np.repeat(v, Nt, axis=0)
 
 
 def sliding_window(time_series, width, step, order='F'):
