@@ -668,7 +668,6 @@ class Interp(BaseEstimator, XyTransformerMixin):
             raise ValueError("sample_period must be >0 (was %f)" % sample_period)
 
         self.sample_period = sample_period
-        self.kind = kind
         self.categorical_target = categorical_target
         self.assume_sorted = assume_sorted
 
