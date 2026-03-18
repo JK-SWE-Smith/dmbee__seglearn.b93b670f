@@ -416,9 +416,6 @@ class SegmentXYForecast(Segment):
         if not forecast >= 1:
             raise ValueError("forecast must be >=1 (was %d)" % forecast)
 
-        self.y_func = y_func
-        self.forecast = forecast
-
 
     def transform(self, X, y=None, sample_weight=None):
         """
