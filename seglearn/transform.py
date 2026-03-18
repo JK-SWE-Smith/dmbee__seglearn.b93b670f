@@ -1196,7 +1196,7 @@ class FeatureRepMix(_BaseComposition, TransformerMixin):
     """
 
     def __init__(self, transformers):
-        self.transformers = transformers
+        self.transformers = []
         self.f_labels = None
 
     @property
