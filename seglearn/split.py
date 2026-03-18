@@ -93,10 +93,6 @@ class TemporalKFold(object):
         """ takes time series data, and splits each series into temporal folds """
         Ns = len(Xt)
         Xt_new = []
-        for i in range(self.n_splits):
-            for j in range(Ns):
-                Njs = int(len(Xt[j]) / self.n_splits)
-                Xt_new.append(Xt[j][(Njs * i):(Njs * (i + 1))])
         Xt_new = np.array(Xt_new)
 
         if len(np.atleast_1d(y[0])) == len(Xt[0]):
