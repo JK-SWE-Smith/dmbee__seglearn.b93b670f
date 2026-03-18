@@ -134,35 +134,30 @@ class Segment(BaseEstimator, XyTransformerMixin):
         Returns self.
     """
 
-    def __init__(self, width=100, overlap=0.5, step=None, y_func=last, shuffle=False,
-                 random_state=None, order='F'):
+    def __init__(self, width=100, overlap=0.5, step=None, y_func=last,
+        shuffle=False, random_state=None, order='F'):
         self.width = width
-        self.overlap = overlap if step is None else None
+        self.overlap = overlap
         self.step = step
         self.y_func = y_func
         self.shuffle = shuffle
         self.random_state = random_state
         self.order = order
-        self._validate_params()
 
     def _validate_params(self):
-        if not self.width >= 1:
-            raise ValueError("width must be >=1 (was %d)" % self.width)
-        if self.overlap is not None and not (0.0 <= self.overlap <= 1.0):
-            raise ValueError("overlap must be >=0 and <=1.0 (was %.2f)" % self.overlap)
-        if self.step is not None and not (1 <= self.step <= self.width):
-            raise ValueError('step must be >=1 and <=width=%s (was %s)' % (self.width, self.step))
-        if self.overlap is None and self.step is None:
-            raise ValueError('Either overlap or step must be set to a valid number')
-        if not self.order in ('C', 'F'):
-            raise ValueError('order must be either "C" or "F" (was %s' % self.order)
+        if not self.width > 0:
+            raise ValueError("width must be > 0 (was %d)" % self.width)
+        if not 0 <= self.overlap <= 1:
+            raise ValueError("overlap must be in range [0,1] (was %f)" % self.overlap)
+        if self.step is not None:
+            if not 1 <= self.step <= self.width:
+                raise ValueError("step must be in range [1, width] (was %d)" % self.step)
 
     @property
     def _step(self):
         if self.step is not None:
             return self.step
-        else:
-            return max(1, int(self.width * (1. - self.overlap)))
+        return int(self.width * (1 - self.overlap))
 
     def fit(self, X, y=None):
         """
@@ -183,6 +178,7 @@ class Segment(BaseEstimator, XyTransformerMixin):
         self : object
             Returns self.
         """
+        self._validate_params()
         check_ts_data(X, y)
         return self
 
@@ -212,54 +208,61 @@ class Segment(BaseEstimator, XyTransformerMixin):
             expanded sample weights
         """
         ts_target = check_ts_data(X, y)
-        Xt, Nt = self._segmentX(X)
+        Xt, Xc = get_ts_data_parts(X)
         yt = y
-
-        if yt is not None:
-            yt = self._segmentY(y, Nt, ts_target)
-
         swt = sample_weight
 
-        if swt is not None:
-            swt = expand_variables_to_segments(swt, Nt).ravel()
+        # if only one time series is learned
+        if len(Xt) == 1:
+            Xt = [Xt]
 
-        if self.shuffle is True:
-            check_random_state(self.random_state)
-            return shuffle_data(Xt, yt, swt)
-
-        return Xt, yt, swt
-
-    def _segmentX(self, X):
-        Xt, Xc = get_ts_data_parts(X)
         N = len(Xt)  # number of time series
 
-        if Xt[0].ndim > 1:
-            Xt = np.array([sliding_tensor(Xt[i], self.width, self._step, self.order)
-                           for i in np.arange(N)], dtype=object)
-        else:
-            Xt = np.array([sliding_window(Xt[i], self.width, self._step, self.order)
-                           for i in np.arange(N)], dtype=object)
-
+        # segment X
+        Xt = self._segmentX(Xt)
         Nt = [len(Xt[i]) for i in np.arange(len(Xt))]
         Xt = np.concatenate(Xt).astype(float)
 
+        # expand contextual variables
         if Xc is not None:
             Xc = expand_variables_to_segments(Xc, Nt)
             Xt = TS_Data(Xt, Xc)
 
-        return Xt, Nt
+        # segment y if provided
+        if yt is not None:
+            yt = self._segmentY(yt, Nt, ts_target)
+            yt = np.concatenate(yt).astype(float)
+
+        # expand sample weights if provided
+        if swt is not None:
+            swt = expand_variables_to_segments(swt, Nt)
+
+        # shuffle if requested
+        if self.shuffle:
+            check_random_state(self.random_state)
+            Xt, yt, swt = shuffle_data(Xt, yt, swt)
+
+        return Xt, yt, swt
+
+    def _segmentX(self, X):
+        if X[0].ndim > 1:
+            return [sliding_tensor(X[i], self.width, self._step, self.order) for i in np.arange(len(X))]
+        else:
+            return [sliding_window(X[i], self.width, self._step, self.order) for i in np.arange(len(X))]
 
     def _segmentY(self, y, Nt, ts_target=False):
         if ts_target:
-            yt = np.array([sliding_window(y[i], self.width, self._step, self.order)
-                           for i in np.arange(len(y))], dtype=object)
-            yt = np.concatenate(yt).astype(float)
-            yt = self.y_func(yt)
+            # y is a time series
+            if y[0].ndim > 1:
+                y = [sliding_tensor(y[i], self.width, self._step, self.order) for i in np.arange(len(y))]
+            else:
+                y = [sliding_window(y[i], self.width, self._step, self.order) for i in np.arange(len(y))]
+            y = np.concatenate(y).astype(float)
+            y = self.y_func(y)
+            return [np.array([y[i] for i in np.arange(np.sum(Nt))])]
         else:
-            yt = expand_variables_to_segments(y, Nt)
-            if yt.ndim > 1 and yt.shape[1] == 1:
-                yt = yt.ravel()
-        return yt
+            # y is static - expand to segments
+            return [np.full(Nt[i], y[i]) for i in np.arange(len(y))]
 
 
 class SegmentX(Segment):
