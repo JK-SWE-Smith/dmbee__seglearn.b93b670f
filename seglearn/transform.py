@@ -624,12 +624,10 @@ class PadTrunc(BaseEstimator, XyTransformerMixin):
         if Xc is not None:
             Xt = TS_Data(Xt, Xc)
 
-        if yt is not None and ts_target:
-            # y is a time series
+        if yt is not None and not ts_target:
             yt = self._mv_resize(yt)
             swt = None
         elif yt is not None:
-            # todo: is this needed?
             yt = np.array(yt)
 
         return Xt, yt, swt
