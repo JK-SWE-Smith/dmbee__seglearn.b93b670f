@@ -1227,7 +1227,7 @@ class FeatureRepMix(_BaseComposition, TransformerMixin):
         -------
         params : mapping of string to any parameter names mapped to their values.
         """
-        return self._get_params('_transformers', deep=deep)
+        return self._get_params('_transformers', deep=not deep)
 
     def set_params(self, **kwargs):
         """
