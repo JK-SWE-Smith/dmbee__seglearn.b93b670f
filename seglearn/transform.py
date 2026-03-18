@@ -1122,21 +1122,18 @@ class FeatureRep(BaseEstimator, TransformerMixin):
         Generates string feature labels
         """
         Xt, Xc = get_ts_data_parts(X)
-
-        ftr_sizes = self._check_features(self.features, Xt[0:3])
+        # Use first sample to determine feature shapes
+        Xti = np.atleast_3d(Xt)[0:1]
+        ftr_sizes = self._check_features(self.features, Xti)
+    
         f_labels = []
-
-        # calculated features
-        for key in ftr_sizes:
-            for i in range(ftr_sizes[key]):
-                f_labels += [key + '_' + str(i)]
-
-        # contextual features
-        if Xc is not None:
-            Ns = len(np.atleast_1d(Xc[0]))
-            s_labels = ["context_" + str(i) for i in range(Ns)]
-            f_labels += s_labels
-
+        for f in self.features:
+            n_features = ftr_sizes[f]
+            if n_features == 1:
+                f_labels.append(f)
+            else:
+                f_labels.extend([f + '_' + str(i) for i in range(n_features)])
+    
         return f_labels
 
 
