@@ -251,14 +251,14 @@ class Segment(BaseEstimator, XyTransformerMixin):
 
     def _segmentY(self, y, Nt, ts_target=False):
         if ts_target:
+            yt = expand_variables_to_segments(y, Nt)
+            if yt.ndim > 1 and yt.shape[1] == 1:
+                yt = yt.ravel()
+        else:
             yt = np.array([sliding_window(y[i], self.width, self._step, self.order)
                            for i in np.arange(len(y))], dtype=object)
             yt = np.concatenate(yt).astype(float)
             yt = self.y_func(yt)
-        else:
-            yt = expand_variables_to_segments(y, Nt)
-            if yt.ndim > 1 and yt.shape[1] == 1:
-                yt = yt.ravel()
         return yt
 
 
