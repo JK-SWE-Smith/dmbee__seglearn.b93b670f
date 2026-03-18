@@ -25,31 +25,44 @@ class TS_Data(object):
     """
 
     def __init__(self, ts_data, context_data):
-        N = len(ts_data)
-        if isinstance(ts_data, (list, tuple)):
-            ts_data = np.array(ts_data, dtype=object)
-        self.ts_data = np.atleast_1d(ts_data)
-        self.context_data = np.atleast_1d(context_data)
-        self.index = 0
-        self.N = N
-        self.shape = [N]  # need for safe_indexing with sklearn
+        """TODO: Implement this function"""
+        self.ts_data = np.asarray(ts_data)
+        self.context_data = np.asarray(context_data)
+        self._index = 0
 
     @classmethod
     def from_df(cls, df):
-        return cls(np.array(df['ts_data']), np.array(df.drop(columns=['ts_data'])))
+        """TODO: Implement this function"""
+        if hasattr(df, 'iloc'):
+            # pandas DataFrame
+            ts_data = df.iloc[:, 0].values
+            context_data = df.iloc[:, 1].values
+        elif isinstance(df, np.ndarray):
+            # numpy array
+            ts_data = df[:, 0]
+            context_data = df[:, 1]
+        else:
+            raise ValueError("Input must be a DataFrame or array-like")
+        return cls(ts_data, context_data)
 
     def __iter__(self):
+        """TODO: Implement this function"""
+        self._index = 0
         return self
 
     def __getitem__(self, indices):
-        return TS_Data(self.ts_data[indices], self.context_data[indices])
+        """TODO: Implement this function"""
+        return self.ts_data[indices], self.context_data[indices]
 
     def __next__(self):
-        if self.index == self.N:
+        """TODO: Implement this function"""
+        if self._index >= len(self):
             raise StopIteration
-        self.index = self.index + 1
-        return TS_Data(self.ts_data[self.index], self.context_data[self.index])
+        result = (self.ts_data[self._index], self.context_data[self._index])
+        self._index += 1
+        return result
 
     def __len__(self):
-        return self.N
+        """TODO: Implement this function"""
+        return len(self.ts_data)
 
