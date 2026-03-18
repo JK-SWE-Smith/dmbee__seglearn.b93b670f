@@ -1016,15 +1016,6 @@ class FeatureRep(BaseEstimator, TransformerMixin):
     """
 
     def __init__(self, features='default', verbose=False):
-        if features == 'default':
-            self.features = base_features()
-        else:
-            if not isinstance(features, dict):
-                raise TypeError("features must either 'default' or an instance of type dict")
-            self.features = features
-
-        if type(verbose) != bool:
-            raise TypeError("verbose parameter must be type boolean")
 
         self.verbose = verbose
         self.f_labels = None
