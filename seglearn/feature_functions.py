@@ -114,7 +114,7 @@ def emg_features(threshold=0):
 
 def mean(X):
     """ statistical mean for each variable in a segmented time series """
-    return np.mean(X, axis=1)
+    return np.mean(X)
 
 
 def median(X):
