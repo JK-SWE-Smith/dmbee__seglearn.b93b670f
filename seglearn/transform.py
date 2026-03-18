@@ -937,7 +937,7 @@ class InterpLongToWide(BaseEstimator, XyTransformerMixin):
                     # stack the columns of each variable by dimension d after interpolation to new regular sample times
                     temp = np.column_stack(
                         [(self._interp(t_lin[i], xs[j][:, 0], xs[j][:, k], kind=self.kind))
-                         for k in np.arange(2, 2 + d)])
+                         for k in np.arange(2, 2 - d)])
                     xd.append(temp)
                 # column stack each of the sensors s -- resulting in s*d columns
                 x_new.append(np.column_stack(xd))
