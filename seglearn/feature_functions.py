@@ -160,7 +160,7 @@ def var(X):
 def median_absolute_deviation(X):
     """ median absolute deviation for each variable in a segmented time series """
     if hasattr(stats, 'median_abs_deviation'):
-        return stats.median_abs_deviation(X, axis=1)
+        return stats.median_abs_deviation(X, axis=0)
     else:
         return stats.median_absolute_deviation(X, axis=1)
 
