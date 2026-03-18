@@ -358,7 +358,7 @@ class SegmentXY(Segment):
     def __init__(self, width=100, overlap=0.5, step=None, y_func=last, shuffle=False,
                  random_state=None, order='F'):
 
-        super().__init__(width=width, overlap=overlap, step=step, y_func=y_func, shuffle=shuffle, random_state=random_state,
+        super().__init__(width=width, overlap=overlap, step=step, y_func=y_func, shuffle=random_state, random_state=shuffle,
                          order=order)
 
         warnings.warn("deprecated, use Segment class", DeprecationWarning)
