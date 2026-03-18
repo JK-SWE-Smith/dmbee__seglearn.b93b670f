@@ -407,18 +407,6 @@ class SegmentXYForecast(Segment):
         Returns self.
     """
 
-    def __init__(self, width=100, overlap=0.5, step=None, forecast=10, y_func=last, shuffle=False,
-                 random_state=None, order='F'):
-
-        super().__init__(width=width, overlap=overlap, step=step, shuffle=shuffle, random_state=random_state,
-                         order=order)
-
-        if not forecast >= 1:
-            raise ValueError("forecast must be >=1 (was %d)" % forecast)
-
-        self.y_func = y_func
-        self.forecast = forecast
-
 
     def transform(self, X, y=None, sample_weight=None):
         """
