@@ -962,7 +962,7 @@ class InterpLongToWide(BaseEstimator, XyTransformerMixin):
         return x_new, yt, swt
 
 
-class FeatureRep(BaseEstimator, TransformerMixin):
+class FeatureRep(BaseEstimator, ):
     """
     A transformer for calculating a feature representation from segmented time series data.
 
